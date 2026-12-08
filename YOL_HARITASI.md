@@ -147,14 +147,16 @@ Her adım bitince sohbette ve `GELISIM_GUNLUGU.md` dosyasında şu başlıklar o
 ### Faz 0 — Keşif ve kararlar
 - [x] Ortam keşfi, kapsam belgesi, eski kodun incelenmesi
 - [x] Mimari kararlar: motor telefonda, kullanıcı verisi sunucuda, eski yapı korunur
-- [ ] PR: `agent/proje-son-kontrol` → `main` (en güncel sürüm `main`'e gelsin, **sen birleştirirsin**)
-- [ ] `D:\SifaciAI` klasörünü deponun çalışma kopyası yap, `.gitignore` güncelle
-- [ ] GitHub Actions: her PR'da testleri çalıştır
+- [ ] PR [#2](https://github.com/suaslan/sifaci/pull/2): Eylül sürümü → `main`. Açıldı, **senin birleştirmeni bekliyor**
+- [x] `D:\SifaciAI` klasörünü deponun çalışma kopyası yap, `.gitignore` güncelle
+- [x] GitHub Actions: her PR'da testleri çalıştır. İlk çalıştırmada **151/151 test geçti**
+- [ ] PR [#3](https://github.com/suaslan/sifaci/pull/3): Faz 0 değişiklikleri. #2'den sonra birleştirilecek
 
 ### Faz 1 — Eski motoru sağlamlaştırma
 - [ ] Küçük düzeltme: testlerin gerçek veritabanına dokunmaması için `config.py`'de
       veri klasörü ayarının ortam değişkeniyle değiştirilebilmesi (şu an Windows'ta sabit)
-- [ ] Tüm testleri yalıtılmış veritabanıyla çalıştır, kırılanları düzelt
+- [x] Tüm testleri yalıtılmış veritabanıyla çalıştır: Linux'ta (CI) 151/151 geçti
+- [ ] Aynı yalıtımı Windows'ta yerel çalıştırma için de sağla
 - [ ] `docs/ilac_motoru.md`: eski motorun Türkçe "nasıl çalışır" rehberi (modül modül)
 
 ### Faz 2 — Mobil ilaç paketi (veri fabrikasına tek ekleme)

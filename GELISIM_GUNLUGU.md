@@ -187,3 +187,53 @@ llama.rn yerine **ONNX Runtime GenAI** olarak değiştirdim.
   Kotlin (Android) veya Swift (iOS) ile yazılmış bir köprü üzerinden ulaşmak.
 
 **Sonraki adım:** Faz 0'ı bitirmek: PR, depo çalışma kopyası, GitHub Actions.
+
+---
+
+## 2026-12-08 — Adım 0.5: Faz 0, depo kurulumu ve otomatik testler
+
+**Ne yaptım:**
+1. Squash yüzünden oluşan sorunu çözdüm. Eylül sürümünü `main`'e alan
+   [PR #2](https://github.com/suaslan/sifaci/pull/2)'yi açtım.
+2. `D:\SifaciAI` klasörünü deponun çalışma kopyası yaptım.
+3. `.gitignore`'u genişlettim: veri, model ve önbellek klasörleri ile tüm veritabanı
+   dosyaları depoya girmiyor.
+4. GitHub Actions kurdum. Her PR'da testler otomatik çalışıyor.
+5. Belgeleri, yol haritasını ve bu günlüğü [PR #3](https://github.com/suaslan/sifaci/pull/3) ile gönderdim.
+
+**Neden:**
+- `main` dalı aylardır eski sürümü gösteriyordu. Önce sağlam ve güncel bir temel gerekiyordu.
+- Otomatik testler, sonradan yapacağımız her değişikliğin eski motoru bozmadığını kanıtlar.
+
+**Sorun ve çözümü:**
+- PR #1 squash ile birleştirilmiş, ama dala sonradan commit eklenmeye devam edilmiş.
+  Git aynı değişikliği iki farklı commit olarak gördüğü için 15 dosyada sahte çakışma çıktı.
+- `main`'deki squash commit'inin daldaki `03bd92b` ile birebir aynı içerikte olduğunu
+  doğruladım. Bu yüzden dalın son halini alan bir birleştirme commit'i oluşturdum.
+  Dalla arasındaki fark sıfır, hiçbir dosya kaybolmadı.
+
+**Test sonucu:** Ubuntu'da, gerçek veritabanından yalıtılmış ortamda **151 test geçti,
+0 başarısız** (5,75 saniye).
+
+**Dosyalar:**
+- `.gitignore`: çalışma kopyası ve gizlilik kuralları eklendi
+- `.github/workflows/tests.yml`: otomatik test iş akışı (Türkçe açıklamalı)
+- `docs/`, `YOL_HARITASI.md`, `GELISIM_GUNLUGU.md`: depoya eklendi
+
+**Nasıl denersin:**
+1. GitHub'da PR #2'yi aç ve **"Create a merge commit"** ile birleştir (squash değil).
+2. PR #3'ün "Checks" sekmesinde yeşil tik ✅ göreceksin.
+3. Yerelde: `git log --oneline --graph -6` komutu dal yapısını gösterir.
+
+**Öğrenme notu:**
+- **Squash merge:** Bir PR'daki tüm commit'leri tek bir yeni commit'e sıkıştırarak birleştirir.
+  Geçmiş temiz görünür, ama birleştirilen dal **artık kullanılmamalıdır**. Ona commit
+  eklemeye devam edersek bugünkü sorunu yaşarız. Kural: her iş için `main`'den yeni dal aç.
+- **CI (Sürekli Entegrasyon):** Kod her gönderildiğinde testlerin otomatik olarak temiz bir
+  bilgisayarda çalıştırılması. "Benim bilgisayarımda çalışıyordu" sorununu önler.
+- **Satır sonları (LF/CRLF):** Windows satır sonuna iki karakter (CRLF), Linux bir karakter
+  (LF) koyar. Git bu farkı otomatik yönetir. Gördüğün "LF will be replaced by CRLF"
+  uyarıları bundan kaynaklanır ve zararsızdır.
+
+**Sonraki adım:** PR #2 ve #3 birleşince Faz 1: eski motoru sağlamlaştırma ve
+Türkçe motor rehberi.
