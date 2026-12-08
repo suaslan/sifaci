@@ -30,3 +30,34 @@ data/documents/**/*.pdf
 .vscode/
 .DS_Store
 Thumbs.db
+
+# --- D:\SifaciAI çalışma kopyası -------------------------------------------
+# Depo kökü aynı zamanda eski config.py'nin veri klasörü (STORAGE_ROOT).
+# Aşağıdakiler yerel çalışma verisidir; büyük, yeniden üretilebilir veya
+# makineye özeldir. Depoya girmez.
+/cache/
+/models/
+/foundry/
+/logs/
+/runtime/
+/temp/
+/tools/
+/playwright-browsers/
+/eski_kod/
+data/cache/
+data/documents/
+data/source/
+data/medicines/*
+!data/medicines/.gitkeep
+!data/medicines/example_medicine.json
+
+# Örnek ayar dosyaları depoya girer (içinde gizli bilgi olmaz).
+!.env.example
+
+# Kullanıcı sağlık verisi ve tüm veritabanları: ASLA depoya girmez.
+# Depo herkese açıktır.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
