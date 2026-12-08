@@ -1,0 +1,43 @@
+# Bu dosya ne işe yarar?
+# GitHub'a her PR açıldığında ve main'e her gönderimde testleri otomatik
+# çalıştırır. Testleri kırmızı (başarısız) olan PR birleştirilmez.
+#
+# Neden Ubuntu (Linux)?
+# Eski config.py, Windows'ta veri klasörünü D:\SifaciAI'ye sabitler. Linux'ta
+# ise SIFACI_STORAGE_ROOT ortam değişkenini kullanır. Böylece testler gerçek
+# veritabanından tamamen yalıtılmış, boş bir geçici klasörde çalışır.
+
+name: Testler
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  python:
+    name: Python testleri (veri fabrikası)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Bağımlılıkları kur
+        run: python -m pip install -r requirements.txt
+
+      - name: Testleri çalıştır
+        env:
+          # Testlerin yazacağı her şey bu geçici klasöre gider.
+          SIFACI_STORAGE_ROOT: ${{ runner.temp }}/sifaci
+        # pytest.ini'deki D:/ yolları Windows içindir; burada geçici klasörle değiştirilir.
+        run: >
+          python -m pytest -q
+          -o cache_dir=${{ runner.temp }}/pytest-cache
+          --basetemp=${{ runner.temp }}/pytest-tmp
