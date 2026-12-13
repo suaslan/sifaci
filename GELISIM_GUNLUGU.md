@@ -340,3 +340,40 @@ Ardından `docs/ilac_motoru.md` dosyasını aç ve bölüm 1'deki şemayı kodla
   değişmedi" iddiasını kanıtlamak için kullandık.
 
 **Sonraki adım:** Bölüm A1: mobil paket tasarımı. Paralelinde M1 dersi.
+
+---
+
+## 2026-12-13 — Adım 1.1: Uygulama akışı belgesi ve tam kapsam gereksinimi
+
+**Ne yaptım:**
+- Uygulamanın açılıştan itibaren ne yaptığını `docs/uygulama_akisi.md` olarak kaydettim.
+- Kararlarını belgeye ve yol haritasına işledim.
+- Yeni "tam kapsam" gereksinimini yol haritasına **A0** adımı olarak, en başa ekledim.
+
+**Kararlar:**
+1. İlk açılışta bilgilendirme ve KVKK onay ekranı kalıyor.
+2. Sağlık açısından önemli profil alanları zorunlu. Önerilen liste: yaş, alerji durumu, gebelik/emzirme,
+   böbrek/karaciğer hastalığı. Her birinde "Bilmiyorum" seçeneği var. **Liste onay bekliyor.**
+3. Model, Şifacı AI ilk açıldığında indirilecek.
+4. Uygulama kilidi isteğe bağlı.
+5. Erteleme süresini kullanıcı seçecek.
+6. **Şifacı AI tüm TİTCK ve KÜB/KT verisi üzerinde sorunsuz çalışmalı.** Aktarım yer
+   yetersizliğinden yarım kalmıştı (220 hazır ilaç).
+
+**Bulgular (bir sonraki çalışma için):**
+- **D: 710 GB boş, C: %99 dolu (3,2 GB).** Yer sorunu büyük olasılıkla C:'den kaynaklanıyor;
+  bazı önbellekler veya geçici dosyalar oraya yazıyor olabilir. İlk iş bunu incelemek (A0.1).
+- Tüm veri: 30.454 belge, 15.263 ilaç, yaklaşık 660 MB ham metin. Telefon paketi için boyut
+  stratejisi gerekli (A0.6).
+- İndirilmiş 601 belgenin 600'ünün içeriği birbirinden farklı. Tekilleştirme kazancı tüm veride ölçülecek.
+- Gizlilik kuralı: "Sorulan ilacı o an indir" yaklaşımı kullanılmayacak, çünkü hangi ilaca
+  bakıldığını dışarıya söyler.
+
+**Dosyalar:**
+- `docs/uygulama_akisi.md`: yeni
+- `YOL_HARITASI.md`: A0 adımı, kararlar, açık soru
+
+**Sonraki çalışmada:**
+1. Zorunlu profil alanlarının onayı
+2. **A0.1:** C: sürücüsünün neden dolduğunu bul ve verileri D:'ye yönlendir
+3. A0.2'den itibaren tam kapsam çalışması (paralelinde M1 dersi)
