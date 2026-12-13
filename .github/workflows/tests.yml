@@ -2,10 +2,9 @@
 # GitHub'a her PR açıldığında ve main'e her gönderimde testleri otomatik
 # çalıştırır. Testleri kırmızı (başarısız) olan PR birleştirilmez.
 #
-# Neden Ubuntu (Linux)?
-# Eski config.py, Windows'ta veri klasörünü D:\SifaciAI'ye sabitler. Linux'ta
-# ise SIFACI_STORAGE_ROOT ortam değişkenini kullanır. Böylece testler gerçek
-# veritabanından tamamen yalıtılmış, boş bir geçici klasörde çalışır.
+# Yalıtım: tests/conftest.py, testler başlamadan veri klasörünü geçici bir
+# klasöre yönlendirir; burada SIFACI_TEST_STORAGE_ROOT ile o klasörü seçiyoruz.
+# Böylece testler gerçek veritabanından tamamen yalıtılmış, boş bir klasörde çalışır.
 
 name: Testler
 
@@ -34,8 +33,8 @@ jobs:
 
       - name: Testleri çalıştır
         env:
-          # Testlerin yazacağı her şey bu geçici klasöre gider.
-          SIFACI_STORAGE_ROOT: ${{ runner.temp }}/sifaci
+          # Testlerin yazacağı her şey bu geçici klasöre gider (tests/conftest.py okur).
+          SIFACI_TEST_STORAGE_ROOT: ${{ runner.temp }}/sifaci
         # pytest.ini'deki D:/ yolları Windows içindir; burada geçici klasörle değiştirilir.
         run: >
           python -m pytest -q
