@@ -195,10 +195,11 @@ Takvim 7 aydır. Başlangıç ayı henüz belli değil (bkz. bölüm 9).
 
 ### ━━━ İP1: Mimari ve yerel altyapı (Ay 1–2) ━━━
 
-### Faz 1 — Eski motoru sağlamlaştırma
-- [ ] `config.py`: veri klasörünün Windows'ta da ortam değişkeniyle değiştirilebilmesi (yerel test yalıtımı)
-- [ ] `docs/ilac_motoru.md`: eski motorun Türkçe "nasıl çalışır" rehberi (modül modül)
-- [ ] FastAPI (`api.py`): otomatik API testlerinin kapsamını gözden geçir (2209-A: masaüstü prototip)
+### Faz 1 — Eski motoru sağlamlaştırma ✅
+- [x] `config.py`: veri klasörü Windows'ta da ortam değişkeniyle değiştirilebiliyor; `tests/conftest.py`
+      testleri her zaman yalıtıyor. Windows'ta 154/154 test geçti, `medicines.db` özeti değişmedi
+- [x] `docs/ilac_motoru.md`: eski motorun Türkçe rehberi ve telefona taşıma için 6 bulgu
+- [x] FastAPI (`api.py`): 3 uç nokta da testli; eksik olan "aşırı uzun soru" testi eklendi
 
 ### Faz 2 — Mobil ilaç paketi
 - [ ] `scripts/export_mobile_pack.py`: telefona uygun küçük SQLite (katalog, takma adlar, chunk'lar, FTS5)
@@ -331,7 +332,64 @@ Teknoloji: **React Native + Expo + TypeScript**. Aynı kod Android ve iPhone'da 
 - [ ] 7 aylık takvimin başlangıç ayı?
 - [ ] Sunucu barındırma sorusu kapandı: sunucu yok.
 
-## 11. Bilinçli kararlar
+## 11. Faz 1'den sonra: adım adım plan
+
+İki hat **paralel** ilerler:
+- 🔧 **Motor hattı:** Claude yazar, sen incelersin.
+- 📱 **Ders hattı:** Claude öğretir, sen yazarsın.
+
+Ders hattı ilk haftalarda backend beklemez. Her adımın sonunda bir PR açılır ve sen birleştirirsin.
+
+### Bölüm A — İlaç paketi ve ilk dersler (İP1, Ay 1)
+
+| # | Hat | Ne yapılacak | Çıktı | Nasıl kontrol edersin |
+|---|-----|--------------|-------|------------------------|
+| A1 | 🔧 | **Paket tasarımı:** telefona hangi tablo ve sütunların gideceği; kararlı ilaç kimliği (barkod mu, ruhsat no mu?); önceden normalize edilmiş etken madde sütunu | `docs/mobil_paket.md` + karar | Belgeyi oku, kimlik seçimini onayla |
+| A2 | 📱 | **M1 – JavaScript temelleri:** değişken, fonksiyon, dizi/obje, `async/await` | `dersler/M1/` alıştırmaları | Alıştırmaları sen yazarsın, Claude inceler |
+| A3 | 🔧 | **Paket üretim betiği** (`scripts/export_mobile_pack.py`) + sentetik veriyle testler | Gerçek veriden ilk paket, boyut raporu | `python -m scripts.export_mobile_pack` komutunu çalıştır, çıkan boyutu gör |
+| A4 | 📱 | **M2 – TypeScript:** tipler, arayüzler, neden `strict` | `dersler/M2/` | Tip hatalarını sen düzeltirsin |
+| A5 | 🔧 | **Veri kapsamını artırma:** TİTCK senkronizasyonu arka planda sürer (`--resume`). Hedef sayıyı birlikte seçeriz | Hazır ilaç sayısı 220 → hedef | Önce/sonra sayısı `/health` ve `data_coverage.py` ile görünür |
+| A6 | 🔧 | **Paketi yayınlama:** GitHub Release `pack-v0.1` + `manifest.json` (SHA-256) | İndirilebilir paket | Release sayfasında dosyayı gör |
+
+### Bölüm B — Telefonda model kanıtı (İP1'in başarı ölçütü, Ay 1–2)
+
+| # | Hat | Ne yapılacak | Çıktı | Nasıl kontrol edersin |
+|---|-----|--------------|-------|------------------------|
+| B1 | 🔧 | **Modeli telefon için üretme:** ONNX Runtime GenAI model oluşturucu ile Qwen2.5-0.5B → int4/CPU. Önce bilgisayarda aynı motorla Türkçe kalite denemesi | `models/` altında telefon modeli + kısa kalite raporu | Aynı 10 soruyu Foundry ve ONNX ile karşılaştıran tabloyu oku |
+| B2 | 📱 | **M3 – React temelleri:** component, props, state | `dersler/M3/` | — |
+| B3 | 📱 | **M4 – Expo kurulumu:** `mobile/` projesini **sen** oluşturursun; A35'e Expo Go kurulur, ilk ekran telefonda açılır | Telefonunda çalışan boş uygulama | Kendi gözünle telefonda gör 🎉 |
+| B4 | 🔧 | **Yerel köprü modülü** `mobile/modules/onnx-genai` (Android, Kotlin): modeli yükle, soru gönder, cevabı akışla al | Köprü + test ekranı | — |
+| B5 | 📱🔧 | **M13 – Development build:** A35'te geliştirici seçeneklerini ve USB hata ayıklamayı açarsın, uygulamanın kendi test sürümü kurulur | A35'te modelin ilk cevabı | Telefonda soruya cevap geldiğini gör |
+| B6 | 🔧 | **Ölçüm ve karar raporu:** yükleme süresi, ilk kelime gecikmesi, token/sn, bellek, ısınma | `evaluation/faz3_cihaz_olcumu.md` | **İP1'in "model cihazda çalışıyor" ölçütü burada karşılanır** |
+
+> B5 için senden: ücretsiz bir **Expo hesabı** ve A35'te geliştirici seçeneklerini açmak
+> (Ayarlar → Telefon hakkında → Yazılım bilgileri → "Yapım numarası"na 7 kez dokun).
+> Hazırlığı adım geldiğinde birlikte yaparız.
+
+### Bölüm C — Kişisel veri ve ilk gerçek ekranlar (İP1 → İP2, Ay 2–3)
+
+| # | Hat | Ne yapılacak | Çıktı |
+|---|-----|--------------|-------|
+| C1 | 🔧 | **Faz 5 — Şifreli SQLite veri katmanı:** şema, göçler, repository'ler, "tüm verimi sil" | `mobile/src/data/` + testler |
+| C2 | 📱 | **M5 – Bileşenler ve tema** → 01 Açılış ekranı | İlk tasarım ekranın |
+| C3 | 📱 | **M6 – Navigasyon** → 5 sekmeli alt menü, 04 Menü | Uygulama iskeleti |
+| C4 | 🔧 | **Faz 6 — İlaçlarım iş mantığı:** ekleme, stok, bitiş tahmini | `mobile/src/domain/` + testler |
+| C5 | 📱 | **M7 – Formlar** → 07 İlaç Ekle, 02 Profil | — |
+| C6 | 📱 | **M8–M9 – Veri katmanını kullanma, listeler** → 06 İlaçlarım **gerçek veriyle** | İlk çalışan özellik |
+
+### Bölüm D ve sonrası (özet)
+- **D – Hatırlatıcılar:** Faz 7 + M10–M11. Bildirimler A35'te çalar.
+- **E – Şifacı AI ekranı:** Faz 4 (motorun TypeScript'e çevrilmesi) + M14–M16. **Telefonda internetsiz soru-cevap.**
+- **F – Diğer modüller:** Faz 8 + M12 (alerji, boy-kilo, kontrol, randevu, semptom günlüğü).
+- **G – Raporlar ve OCR:** Faz 9–10 + M17–M18 (İP3).
+- **H – Kanıt ve test:** Faz 11–12 + M19 (İP4): ağ trafiği testi, ölçümler, kullanıcı testleri.
+
+**Neden bu sıra?**
+1. En büyük teknik risk (modelin telefonda çalışması) en başta çözülür. Sorun çıkarsa erken öğreniriz.
+2. İP1'in iki başarı ölçütü ("veri tabanı mimarisi" ve "model cihazda") ilk iki ayda karşılanır.
+3. Dersler ilk günden başlar. B3'te uygulamayı kendi telefonunda görürsün.
+
+## 12. Bilinçli kararlar
 - Her şey cihazda: ilaç motoru, OCR ve kişisel veri. Sunucu ve hesap yok.
 - Çıkarım motoru **ONNX Runtime GenAI** (Kotlin + Swift köprü), model Qwen2.5-0.5B int4.
 - Kişisel veri **şifreli SQLite** (SQLCipher), WAL modu.

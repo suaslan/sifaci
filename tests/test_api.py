@@ -71,6 +71,27 @@ def test_answer_endpoint_rejects_blank_question(monkeypatch):
     assert response.status_code == 422
 
 
+def test_endpoints_reject_questions_longer_than_the_limit(monkeypatch):
+    """MAX_QUESTION_CHARS sınırını aşan soru motora hiç ulaşmamalı (422 dönmeli).
+
+    Neden önemli? Çok uzun girdi modeli yavaşlatır ve istem enjeksiyonu
+    (prompt injection) denemelerine alan açar. Sınır Pydantic modelinde tanımlı;
+    bu test, biri sınırı kaldırırsa fark edilmesini sağlar.
+    """
+
+    def answer_must_not_run(*_args, **_kwargs):
+        raise AssertionError("Sınırı aşan soru answer_query'ye ulaşmamalıydı.")
+
+    monkeypatch.setattr(api, "answer_query", answer_must_not_run)
+    too_long = "a" * (api.MAX_QUESTION_CHARS + 1)
+    with _test_client(monkeypatch) as client:
+        answer_response = client.post("/answer", json={"question": too_long})
+        chat_response = client.post("/api/chat", json={"message": too_long})
+
+    assert answer_response.status_code == 422
+    assert chat_response.status_code == 422
+
+
 def test_answer_endpoint_hides_internal_errors(monkeypatch):
     def fail(_question: str) -> str:
         raise RuntimeError("secret internal detail")

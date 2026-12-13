@@ -65,12 +65,16 @@ API_PORT = _environment_int("API_PORT", 8_000, minimum=1)
 
 
 # Proje yolları
+# Varsayılan veri klasörü Windows'ta D:\SifaciAI, diğer sistemlerde proje içindeki
+# .sifaci klasörüdür. SIFACI_STORAGE_ROOT ortam değişkeni verilirse HER sistemde
+# bu varsayılanın yerine geçer.
+# Neden? Eskiden Windows'ta değişken yok sayılıyordu; bu yüzden testler gerçek
+# D:\SifaciAI\data\medicines.db dosyasından yalıtılamıyordu. scripts/storage.ps1
+# değişkeni zaten D:\SifaciAI yaptığı için günlük kullanımda davranış değişmez.
 _DEFAULT_STORAGE_ROOT = Path("D:/SifaciAI") if os.name == "nt" else BASE_DIR / ".sifaci"
 STORAGE_ROOT = (
-    _DEFAULT_STORAGE_ROOT
-    if os.name == "nt"
-    else Path(os.getenv("SIFACI_STORAGE_ROOT", str(_DEFAULT_STORAGE_ROOT))).expanduser()
-).resolve()
+    Path(os.getenv("SIFACI_STORAGE_ROOT", str(_DEFAULT_STORAGE_ROOT))).expanduser().resolve()
+)
 
 DATA_DIR = (STORAGE_ROOT / "data").resolve()
 MEDICINES_DIR = (DATA_DIR / "medicines").resolve()
