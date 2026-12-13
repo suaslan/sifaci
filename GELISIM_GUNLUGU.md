@@ -252,3 +252,42 @@ kopyalayıp yeni bir PR açtım.
 **Öğrenme notu:** Her PR'ın sayfasının üstünde "suaslan wants to merge into **X** from **Y**"
 yazar. Birleştirmeden önce **X**'in `main` olduğuna bak. Bundan sonra bütün PR'ları doğrudan
 `main`'e açacağım, bu karışıklık tekrar yaşanmayacak.
+
+---
+
+## 2026-12-13 — Adım 0.7: 2209-A araştırma önerisi yol haritasına işlendi
+
+**Ne yaptım:** 2209-A araştırma önerisini (V4) inceledim. Yol haritasını bu belgeyle uyumlu
+olacak şekilde yeniden yazdım.
+
+**Neden:** 2209-A, projenin bağlayıcı belgesidir. Hipotez, iş paketleri, takvim ve ölçüm
+planı bu belgede tanımlı. Kodun bu belgede söz verilenleri kanıtlayabilmesi gerekiyor.
+
+**Belgeden çıkan en önemli karar:**
+- Kişisel sağlık verileri **telefonda** (şifreli SQLite) tutulacak. Mobil sürümde sunucu yok.
+  Verinin dışarı çıkmadığı ağ trafiği testiyle kanıtlanacak. Bu, önceki "veri sunucuda"
+  kararıyla çelişiyordu; 2209-A'ya uyulmasına karar verildi.
+
+**Yol haritasına eklenenler:**
+- 4 iş paketinin (İP1–İP4) ve 7 aylık takvimin fazlarla eşlemesi
+- Değerlendirme planı: RAG doğruluğu, OCR alan doğruluğu, gecikme, bellek, ağ trafiği,
+  hatırlatıcı doğruluğu, kullanıcı anlama testi ve kullanılabilirlik
+- Gizlilik kuralları: ağa kişisel veri gönderen kod yok, analitik SDK yok, veri silme
+- Yeni özellikler: doktor randevuları, semptom günlüğü; uzatma olarak reçete okuma
+- Riskler ve B planları
+- Açık sorular: etik kurul onayı ve İP2'deki FastAPI cümlesi
+
+**Kaldırılanlar:** `server/` klasörü, hesapla giriş, JWT. Ekran 02 "profil oluşturma ve
+uygulama kilidi" ekranına dönüştü.
+
+**Dosyalar:** `YOL_HARITASI.md` (yeniden yazıldı). 2209-A belgesi depoya eklenmedi, çünkü
+kişisel bilgi içeriyor ve depo herkese açık.
+
+**Öğrenme notu:**
+- **Bağımsız ve bağımlı değişken:** Bağımsız değişken, bizim değiştirdiğimiz koşuldur
+  (ör. rapor biçimi). Bağımlı değişken, bunun sonucunda ölçtüğümüz şeydir (ör. OCR doğruluğu).
+- **Sentetik veri:** Gerçek kişilere ait olmayan, test için üretilmiş veri. Gerçek tahlil
+  raporlarını kullanmadan OCR'ı test etmemizi sağlar.
+- **SQLCipher:** SQLite veritabanını şifreleyen eklenti. Telefon çalınsa bile dosya okunamaz.
+
+**Sonraki adım:** Faz 1: eski motoru sağlamlaştırma ve Türkçe motor rehberi.
