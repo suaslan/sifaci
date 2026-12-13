@@ -1,0 +1,239 @@
+# SıfacıAI — Gelişim Günlüğü
+
+> Her adımın raporu buraya eklenir. En yeni kayıt en altta.
+> Format: Ne yaptım / Neden / Dosyalar / Nasıl denersin / Öğrenme notu / Sonraki adım
+
+---
+
+## 2026-12-08 — Adım 0: Ortam keşfi ve yol haritası
+
+**Ne yaptım:** Proje klasörünü inceledim ve yol haritasını oluşturdum.
+
+**Neden:** Kod yazmaya başlamadan önce elimizde ne olduğunu bilmeliyiz. Mevcut
+veritabanı ve modeller hazırsa onları yeniden yapmak yerine kullanırız.
+
+**Bulgular:**
+- Kaynak kod yok, veri ve ortam hazır.
+- `data/medicines.db`: 37.824 ilaç, 84.077 takma ad, 30.454 doküman kaydı,
+  1.760 metin parçası (chunk) ve FTS5 tam metin arama indeksi.
+- `data/documents/`: 590 ilacın prospektüs PDF'i.
+- `data/source/titck_products.xlsx`: TİTCK ürün listesi.
+- `models/`: Qwen2.5-0.5B (sohbet), Qwen3-Embedding-0.6B (embedding), Foundry Local ile.
+- `.venv`: FastAPI, uvicorn, PyMuPDF, pytesseract, openai kurulu.
+- `tools/Tesseract-OCR`: taranmış PDF'ler için OCR aracı.
+
+**Dosyalar:**
+- `YOL_HARITASI.md`: projenin planı ve çalışma kuralları
+- `GELISIM_GUNLUGU.md`: bu dosya, adım raporları
+
+**Nasıl denersin:** İki dosyayı VS Code'da açıp oku (Markdown önizleme: `Ctrl+Shift+V`).
+
+**Öğrenme notu:**
+- **RAG (Retrieval-Augmented Generation):** Yapay zekâ cevabı ezberden vermez.
+  Önce ilgili belgeleri bulur (retrieval), sonra o belgelere dayanarak cevap üretir
+  (generation). İlaç bilgisinde uydurma riskini azaltmanın temel yolu budur.
+- **Chunk:** Uzun bir PDF'in küçük, anlamlı parçaları. Arama bu parçalar üzerinde yapılır.
+
+**Sonraki adım:** Proje dosyalarını almak → Faz 0'ı tamamlamak.
+
+---
+
+## 2026-12-08 — Adım 0.1: Proje kapsam belgesi incelendi, yol haritası yeniden yazıldı
+
+**Ne yaptım:** "Şifacı AI Mobil Uygulama Proje Dosyası" belgesini ve tasarım panosunu
+inceledim. Yol haritasını belgedeki kapsama göre baştan yazdım.
+
+**Neden:** Belge, projenin web tabanlı bir soru-cevap asistanı değil, 13 ekranlı bir
+**mobil sağlık uygulaması** olduğunu gösterdi. Bu yüzden ön yüz Next.js yerine
+**React Native + Expo** oldu. Backend'e kimlik doğrulama, kişisel veri tabloları,
+hatırlatıcılar ve OCR'lı rapor analizi eklendi.
+
+**Önemli kararlar:**
+- İki veritabanı: `medicines.db` (ilaç bilgisi, salt okunur) ve `app.db` (kullanıcı verisi).
+- Backend fazları belgedeki üç aşamaya bağlandı: MVP → Veri Analizi → Gelişmiş Modüller.
+- Her mobil ders, ihtiyaç duyduğu backend fazı bittikten sonra başlıyor.
+
+**Dosyalar:**
+- `docs/Sifaci_AI_Mobil_Uygulama_Proje_Dosyasi.docx`: kapsam belgesinin proje içindeki kopyası
+- `docs/tasarim_panosu.png`: belgeden çıkarılan 13 ekranlık tasarım görseli
+- `YOL_HARITASI.md`: yeniden yazıldı
+
+**Nasıl denersin:** `YOL_HARITASI.md` dosyasını aç, `Ctrl+Shift+V` ile önizle.
+Bölüm 5'teki tablo hangi ekranı hangi derste yapacağımızı gösteriyor.
+
+**Öğrenme notu:**
+- **React Native:** React ile yazılan kodu gerçek Android ve iOS uygulamasına çeviren çatı.
+- **Expo:** React Native'i kolaylaştıran araç seti. Uygulamayı telefona kurmadan
+  "Expo Go" uygulamasıyla anında denemeyi sağlar.
+- **JWT:** Giriş yapınca sunucunun verdiği imzalı "kimlik kartı". Telefon sonraki her
+  istekte bunu gösterir, sunucu da kimin istediğini anlar.
+
+**Sonraki adım:** Açık soruların cevaplanması → Faz 1 (backend iskeleti).
+
+---
+
+## 2026-12-08 — Adım 0.2: Eski kod bulundu ve incelendi
+
+**Ne yaptım:** GitHub'daki `suaslan/sifaci` deposunu inceledim, `D:\SifaciAI\eski_kod\sifaci`
+klasörüne klonladım. Ayrıca bilgisayardaki yerel kopyasını buldum.
+
+**Neden:** Var olan, test edilmiş bir ilaç bilgi motorunu yeniden yazmak hem zaman kaybı
+hem de yeni hata riski demek. Önce elimizde ne olduğunu bilmeliyiz.
+
+**Bulgular:**
+- `main` dalında sadece Ağustos'taki basit Streamlit sürümü var.
+- **En güncel kod `agent/proje-son-kontrol` dalında** (14 Eylül). PR #1 birleştirildikten
+  sonra bu dala iki büyük commit daha (yaklaşık 21.000 satır) gönderilmiş ama `main`'e
+  hiç birleştirilmemiş.
+- Hazır olanlar: TİTCK senkronizasyonu, PDF ayrıştırma ve OCR, ilaç adı çözümleme,
+  hibrit arama, güvenlik kurallı RAG, FastAPI, yaklaşık 20 test dosyası.
+- Veri: Katalogda 37.824 ilaç var ama yalnızca 220'si soru-cevaba hazır.
+  29.852 belge indirilmeyi bekliyor.
+- Veritabanındaki Türkçe karakterler sağlam. Bozuk görünmesinin sebebi terminalin
+  kodlamasıydı, verinin kendisi değil.
+- Eski `config.py` Windows'ta veri klasörünü `D:\SifaciAI`'ye sabitliyor. Testler gerçek
+  veritabanına yazabileceği için şimdilik çalıştırılmadı. Taşıma sırasında yalıtılmış
+  veritabanıyla çalıştırılacak.
+
+**Dosyalar:**
+- `eski_kod/sifaci/`: deponun klonu, inceleme amaçlı (depoya eklenmeyecek)
+- `YOL_HARITASI.md`: yeni "2.1 Mevcut kod ve depo" bölümü eklendi, Faz 0, 3 ve 7 güncellendi
+
+**Nasıl denersin:** GitHub'da depoyu aç, dal seçicisinden `agent/proje-son-kontrol`
+dalına geç. `main`'den çok daha fazla dosya göreceksin.
+
+**Öğrenme notu:**
+- **Dal (branch):** Aynı projenin paralel bir kopyası. Ana kodu bozmadan deneme yapılır.
+- **Pull Request (PR):** "Bu daldaki değişiklikleri ana dala almak istiyorum" isteği.
+  Birleştirmeden önce değişiklikler gözden geçirilir.
+- **Birleştirme (merge):** PR onaylanınca değişikliklerin ana dala alınması.
+  Bizim sorunumuz buydu: son iki commit hiç birleştirilmemişti.
+
+**Sonraki adım:** Senin onayınla PR açmak (en güncel sürüm `main`'e gelsin) ve
+`D:\SifaciAI` klasörünü deponun çalışma kopyası yapmak.
+
+---
+
+## 2026-12-08 — Adım 0.3: Mimari kararlar verildi, yol haritası yeniden yazıldı
+
+**Ne yaptım:** Kararlarına göre mimariyi yeniden kurdum ve yol haritasını baştan yazdım.
+
+**Verilen kararlar:**
+- Eski ilaç motoru kullanılacak, eski kodun genel yapısı korunacak.
+- İlaç motoru **telefonun içinde, internetsiz** çalışacak.
+- Kullanıcı verileri **sunucuda** tutulacak, hesapla giriş yapılacak.
+- Test Android'de yapılacak, uygulama Android ve iPhone'u birlikte destekleyecek.
+- Teslim tarihi belirsiz, öncelik sağlam kod.
+
+**Bu kararların teknik sonuçları:**
+- Python telefonda çalışmadığı için eski motorun soru cevaplayan kısmı TypeScript'e
+  çevrilecek. Modül adları korunacak (`intents.py` → `intents.ts` gibi).
+- Ağır işler (TİTCK, PDF, OCR, embedding) Python'da, bilgisayarda kalacak. Eski koda
+  tek ekleme yapılacak: telefona gidecek küçük "ilaç paketi"ni üreten betik.
+- Foundry Local telefonda çalışmadığı için model telefonda llama.rn ile çalışacak.
+  Aynı model ailesi (Qwen2.5-0.5B) kullanılacak.
+- Bu yaklaşımın telefonda çalıştığı kanıtlanmalı. Bu yüzden Faz 3 bir ölçüm çalışması.
+- Model çalışmazsa motor bulduğu prospektüs bölümlerini doğrudan gösterecek.
+- Python ve TypeScript motorlarının aynı davrandığı ortak test senaryolarıyla doğrulanacak.
+
+**Dosyalar:**
+- `YOL_HARITASI.md`: baştan yazıldı (mimari, 13 backend fazı, 19 mobil ders)
+
+**Nasıl denersin:** `YOL_HARITASI.md` dosyasındaki bölüm 2'yi oku. Şema, verinin hangi
+yoldan nereye gittiğini gösteriyor.
+
+**Öğrenme notu:**
+- **Çevrimdışı (offline) çalışma:** Uygulamanın internet olmadan iş görmesi. Bizde ilaç
+  bilgisi telefonda olduğu için Şifacı AI internetsiz cevap verir.
+- **Expo Go ve development build farkı:** Expo Go hazır bir "kutu" uygulamadır, içinde
+  olmayan yerel (native) kütüphaneleri çalıştıramaz. Yerel model bu yüzden kendi test
+  sürümümüzü (development build) gerektirir.
+- **GGUF:** Yapay zekâ modellerinin telefonda ve bilgisayarda verimli çalışması için
+  sıkıştırılmış dosya biçimi.
+
+**Sonraki adım:** Faz 0'ı bitirmek: PR açmak, `D:\SifaciAI` klasörünü deponun çalışma
+kopyası yapmak, GitHub Actions'ı kurmak.
+
+---
+
+## 2026-12-08 — Adım 0.4: Proje adı ve telefon çıkarım motoru
+
+**Ne yaptım:** Proje adını "Microsoft ONNX Runtime GenAI ve RAG Tabanlı Mobil Sağlık ve
+İlaç Yönetim Asistanı" olarak yol haritasına işledim. Telefondaki model motorunu
+llama.rn yerine **ONNX Runtime GenAI** olarak değiştirdim.
+
+**Neden:**
+- Foundry Local, bilgisayarda modelleri zaten ONNX Runtime GenAI ile çalıştırıyor. Telefonda
+  da aynı motoru kullanınca proje uçtan uca tek bir Microsoft altyapısına oturuyor ve adı
+  mimariyi doğru anlatıyor.
+- ONNX Runtime GenAI'nin resmi Android ve iOS kütüphaneleri var.
+
+**Değişen işler:**
+- ONNX Runtime GenAI için hazır bir React Native paketi yok. Bu yüzden ince bir Expo yerel
+  modülü yazılacak: Android tarafı Kotlin, iOS tarafı Swift. Faz 3 ve 4'e eklendi.
+- Telefon modeli, GGUF yerine ONNX int4/CPU biçiminde, ONNX Runtime GenAI'nin model
+  oluşturucusuyla üretilecek. Bu kayıt, Adım 0.3'teki "GGUF" öğrenme notunun yerini alıyor.
+
+**Dosyalar:** `YOL_HARITASI.md` (başlık, mimari, Faz 3, Faz 4, M13, kararlar)
+
+**Öğrenme notu:**
+- **ONNX:** Yapay zekâ modelleri için ortak dosya biçimi. Bir kez dönüştürülen model
+  Windows, Android ve iOS'ta aynı motorla çalışır.
+- **ONNX Runtime GenAI:** ONNX modelleriyle metin üretmeyi (soru sor, cevap al) kolaylaştıran
+  Microsoft kütüphanesi.
+- **int4:** Modelin sayılarını 4 bite sıkıştırmak. Model yaklaşık dörtte birine küçülür ve
+  telefonda hızlanır. Küçük bir doğruluk kaybı olur.
+- **Yerel (native) modül:** JavaScript'in tek başına erişemediği telefon yeteneklerine
+  Kotlin (Android) veya Swift (iOS) ile yazılmış bir köprü üzerinden ulaşmak.
+
+**Sonraki adım:** Faz 0'ı bitirmek: PR, depo çalışma kopyası, GitHub Actions.
+
+---
+
+## 2026-12-08 — Adım 0.5: Faz 0, depo kurulumu ve otomatik testler
+
+**Ne yaptım:**
+1. Squash yüzünden oluşan sorunu çözdüm. Eylül sürümünü `main`'e alan
+   [PR #2](https://github.com/suaslan/sifaci/pull/2)'yi açtım.
+2. `D:\SifaciAI` klasörünü deponun çalışma kopyası yaptım.
+3. `.gitignore`'u genişlettim: veri, model ve önbellek klasörleri ile tüm veritabanı
+   dosyaları depoya girmiyor.
+4. GitHub Actions kurdum. Her PR'da testler otomatik çalışıyor.
+5. Belgeleri, yol haritasını ve bu günlüğü [PR #3](https://github.com/suaslan/sifaci/pull/3) ile gönderdim.
+
+**Neden:**
+- `main` dalı aylardır eski sürümü gösteriyordu. Önce sağlam ve güncel bir temel gerekiyordu.
+- Otomatik testler, sonradan yapacağımız her değişikliğin eski motoru bozmadığını kanıtlar.
+
+**Sorun ve çözümü:**
+- PR #1 squash ile birleştirilmiş, ama dala sonradan commit eklenmeye devam edilmiş.
+  Git aynı değişikliği iki farklı commit olarak gördüğü için 15 dosyada sahte çakışma çıktı.
+- `main`'deki squash commit'inin daldaki `03bd92b` ile birebir aynı içerikte olduğunu
+  doğruladım. Bu yüzden dalın son halini alan bir birleştirme commit'i oluşturdum.
+  Dalla arasındaki fark sıfır, hiçbir dosya kaybolmadı.
+
+**Test sonucu:** Ubuntu'da, gerçek veritabanından yalıtılmış ortamda **151 test geçti,
+0 başarısız** (5,75 saniye).
+
+**Dosyalar:**
+- `.gitignore`: çalışma kopyası ve gizlilik kuralları eklendi
+- `.github/workflows/tests.yml`: otomatik test iş akışı (Türkçe açıklamalı)
+- `docs/`, `YOL_HARITASI.md`, `GELISIM_GUNLUGU.md`: depoya eklendi
+
+**Nasıl denersin:**
+1. GitHub'da PR #2'yi aç ve **"Create a merge commit"** ile birleştir (squash değil).
+2. PR #3'ün "Checks" sekmesinde yeşil tik ✅ göreceksin.
+3. Yerelde: `git log --oneline --graph -6` komutu dal yapısını gösterir.
+
+**Öğrenme notu:**
+- **Squash merge:** Bir PR'daki tüm commit'leri tek bir yeni commit'e sıkıştırarak birleştirir.
+  Geçmiş temiz görünür, ama birleştirilen dal **artık kullanılmamalıdır**. Ona commit
+  eklemeye devam edersek bugünkü sorunu yaşarız. Kural: her iş için `main`'den yeni dal aç.
+- **CI (Sürekli Entegrasyon):** Kod her gönderildiğinde testlerin otomatik olarak temiz bir
+  bilgisayarda çalıştırılması. "Benim bilgisayarımda çalışıyordu" sorununu önler.
+- **Satır sonları (LF/CRLF):** Windows satır sonuna iki karakter (CRLF), Linux bir karakter
+  (LF) koyar. Git bu farkı otomatik yönetir. Gördüğün "LF will be replaced by CRLF"
+  uyarıları bundan kaynaklanır ve zararsızdır.
+
+**Sonraki adım:** PR #2 ve #3 birleşince Faz 1: eski motoru sağlamlaştırma ve
+Türkçe motor rehberi.
