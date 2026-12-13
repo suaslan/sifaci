@@ -332,7 +332,7 @@ Teknoloji: **React Native + Expo + TypeScript**. Aynı kod Android ve iPhone'da 
 - [ ] 7 aylık takvimin başlangıç ayı?
 - [ ] Sunucu barındırma sorusu kapandı: sunucu yok.
 
-## 12. Faz 1'den sonra: adım adım plan
+## 11. Faz 1'den sonra: adım adım plan
 
 İki hat **paralel** ilerler:
 - 🔧 **Motor hattı:** Claude yazar, sen incelersin.
@@ -389,7 +389,7 @@ Ders hattı ilk haftalarda backend beklemez. Her adımın sonunda bir PR açıl�
 2. İP1'in iki başarı ölçütü ("veri tabanı mimarisi" ve "model cihazda") ilk iki ayda karşılanır.
 3. Dersler ilk günden başlar. B3'te uygulamayı kendi telefonunda görürsün.
 
-## 11. Bilinçli kararlar
+## 12. Bilinçli kararlar
 - Her şey cihazda: ilaç motoru, OCR ve kişisel veri. Sunucu ve hesap yok.
 - Çıkarım motoru **ONNX Runtime GenAI** (Kotlin + Swift köprü), model Qwen2.5-0.5B int4.
 - Kişisel veri **şifreli SQLite** (SQLCipher), WAL modu.

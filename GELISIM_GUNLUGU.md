@@ -307,7 +307,7 @@ kişisel bilgi içeriyor ve depo herkese açık.
 4. **API testi:** Aşırı uzun sorunun motora ulaşmadığını doğrulayan test eklendi.
 5. **Motor rehberi:** `docs/ilac_motoru.md` yazıldı. İki akış, tablolar, modül modül açıklama ve
    telefona taşıma için 6 bulgu içeriyor.
-6. **Adım adım plan:** `YOL_HARITASI.md` dosyasına bölüm 12 eklendi.
+6. **Adım adım plan:** `YOL_HARITASI.md` dosyasına bölüm 11 eklendi.
 
 **Neden:** Eski motor telefona çevrilecek. Önce onu güvenle test edebilmeli ve tam olarak
 anlamalıyız.
