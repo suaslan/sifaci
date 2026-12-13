@@ -331,6 +331,7 @@ Teknoloji: **React Native + Expo + TypeScript**. Aynı kod Android ve iPhone'da 
       mobil sürümde sunucu yok. Bu cümlenin "masaüstü prototip API'si" olarak netleştirilmesi önerilir.
 - [ ] 7 aylık takvimin başlangıç ayı?
 - [ ] Sunucu barındırma sorusu kapandı: sunucu yok.
+- [ ] Profilde zorunlu sağlık alanlarının kesin listesi ([docs/uygulama_akisi.md](docs/uygulama_akisi.md) bölüm 6'daki öneri)
 
 ## 11. Faz 1'den sonra: adım adım plan
 
@@ -340,6 +341,27 @@ Teknoloji: **React Native + Expo + TypeScript**. Aynı kod Android ve iPhone'da 
 
 Ders hattı ilk haftalarda backend beklemez. Her adımın sonunda bir PR açılır ve sen birleştirirsin.
 
+### Bölüm A0 — 🎯 TAM KAPSAM: tüm TİTCK ve KÜB/KT verisi (öncelik 1, 13 Aralık kararı)
+
+> **Gereksinim:** Şifacı AI, TİTCK listesindeki **tüm ilaçlar ve tüm KÜB/KT belgeleri** üzerinde
+> sorunsuz çalışmalı. Bugün yalnızca 220 ilaç hazır, çünkü aktarım yer yetersizliğinden yarım kaldı.
+> Ölçümler: 30.454 belge, belgesi olan 15.263 ilaç, tüm belgeler için ~660 MB ham metin.
+> **D: 710 GB boş, C: %99 dolu.**
+
+| # | Ne yapılacak | Neden |
+|---|--------------|-------|
+| A0.1 | **Alan sorununun kaynağını bul:** C:'ye neyin yazdığını tespit et (Windows TEMP, Foundry, pip/HF önbellekleri, `.venv` dışı Python); hepsini D:'ye yönlendir | D:'de yer bol; sorun büyük olasılıkla C: |
+| A0.2 | **Bilgisayar hattını tüm veriye ölçekle:** 30.454 belgeyi işle, yarım kalanları `--resume` ile sürdür, hataları sınıflandır, ilerlemeyi izle | Tam kapsamın ön koşulu |
+| A0.3 | **Saklama politikası:** PDF'ten metin çıkarıldıktan sonra PDF'i tutma veya silme seçeneği; içerik özetiyle değişiklik takibi | Disk kullanımını öngörülebilir kılmak |
+| A0.4 | **Tekilleştirme:** Aynı içerikli belgeleri (ör. aynı firmanın farklı ambalajları) tek kopya olarak sakla | Bilgisayarda ve telefonda yer kazanmak |
+| A0.5 | **Embedding'i zorunlu olmaktan çıkar:** Bir ilacın cevaplanabilmesi için embedding şart olmasın (FTS yeterli). Embedding bilgisayarda isteğe bağlı ve arka planda üretilsin | Embedding darboğazı kapsamı kısıtlamasın; telefon zaten FTS kullanacak |
+| A0.6 | **Telefon paketi boyut stratejisi:** yalnızca gerekli bölümler, sıkıştırma, tekilleştirme, FTS indeks boyutu; hedef boyut belirleme | ~660 MB ham metin telefona olduğu gibi sığmaz |
+| A0.7 | **Ölçek testleri:** Tüm veriyle ilaç bulma ve arama süresi (bilgisayarda ve A35'te), doğruluk örneklemi | "Sorunsuz çalışma" iddiasını ölçmek |
+
+> 🔒 **Gizlilik notu (A0.6):** "Kullanıcının sorduğu ilacı o an indir" yaklaşımı **kullanılmaz.**
+> İndirme isteği hangi ilaca bakıldığını dışarıya söyler; bu, 2209-A'nın "veri dışarı çıkmaz"
+> hipoteziyle çelişir. Paket bütün olarak (gerekirse sıkıştırılmış parçalar hâlinde) indirilir.
+
 ### Bölüm A — İlaç paketi ve ilk dersler (İP1, Ay 1)
 
 | # | Hat | Ne yapılacak | Çıktı | Nasıl kontrol edersin |
@@ -348,7 +370,7 @@ Ders hattı ilk haftalarda backend beklemez. Her adımın sonunda bir PR açıl�
 | A2 | 📱 | **M1 – JavaScript temelleri:** değişken, fonksiyon, dizi/obje, `async/await` | `dersler/M1/` alıştırmaları | Alıştırmaları sen yazarsın, Claude inceler |
 | A3 | 🔧 | **Paket üretim betiği** (`scripts/export_mobile_pack.py`) + sentetik veriyle testler | Gerçek veriden ilk paket, boyut raporu | `python -m scripts.export_mobile_pack` komutunu çalıştır, çıkan boyutu gör |
 | A4 | 📱 | **M2 – TypeScript:** tipler, arayüzler, neden `strict` | `dersler/M2/` | Tip hatalarını sen düzeltirsin |
-| A5 | 🔧 | **Veri kapsamını artırma:** TİTCK senkronizasyonu arka planda sürer (`--resume`). Hedef sayıyı birlikte seçeriz | Hazır ilaç sayısı 220 → hedef | Önce/sonra sayısı `/health` ve `data_coverage.py` ile görünür |
+| A5 | 🔧 | **Veri kapsamı:** A0 kapsamında **tümü** hedeflenir (hedef sayı seçme kalktı, 13 Aralık) | Hazır ilaç sayısı 220 → belgesi olan tüm ilaçlar | `/health` ve `data_coverage.py` ile önce/sonra sayısı |
 | A6 | 🔧 | **Paketi yayınlama:** GitHub Release `pack-v0.1` + `manifest.json` (SHA-256) | İndirilebilir paket | Release sayfasında dosyayı gör |
 
 ### Bölüm B — Telefonda model kanıtı (İP1'in başarı ölçütü, Ay 1–2)
@@ -398,3 +420,11 @@ Ders hattı ilk haftalarda backend beklemez. Her adımın sonunda bir PR açıl�
 - Model ve ilaç paketi ilk açılışta indirilir; bu indirmeler kişisel veri taşımaz.
 - Testlerde yalnızca sentetik veri kullanılır.
 - Mağaza notu (ileride): Google Play için tek seferlik 25$, Apple için yıllık 99$ geliştirici hesabı.
+
+### Uygulama akışı kararları (13 Aralık) — ayrıntı: [docs/uygulama_akisi.md](docs/uygulama_akisi.md)
+- İlk açılışta **bilgilendirme ve KVKK onay ekranı** var.
+- Profilde **sağlık açısından önemli alanlar zorunlu** (her birinde "Bilmiyorum" seçeneği var), diğerleri isteğe bağlı.
+- Yapay zekâ modeli **Şifacı AI ilk kez açıldığında** indirilir, ilk kurulumda değil.
+- **Uygulama kilidi isteğe bağlı.**
+- **Erteleme süresini kullanıcı seçer**; varsayılan süre Ayarlar'dan değiştirilebilir.
+- Şifacı AI **tüm TİTCK ve KÜB/KT verisi** üzerinde çalışmalı (bkz. adım A0).
