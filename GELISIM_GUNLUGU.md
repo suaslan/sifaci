@@ -291,3 +291,52 @@ kişisel bilgi içeriyor ve depo herkese açık.
 - **SQLCipher:** SQLite veritabanını şifreleyen eklenti. Telefon çalınsa bile dosya okunamaz.
 
 **Sonraki adım:** Faz 1: eski motoru sağlamlaştırma ve Türkçe motor rehberi.
+
+---
+
+## 2026-12-13 — Faz 1: Eski motoru sağlamlaştırma ✅
+
+**Ne yaptım:**
+1. **Test yalıtımı:** `config.py`, `SIFACI_STORAGE_ROOT` değişkenini artık Windows'ta da dikkate
+   alıyor (varsayılan yine `D:\SifaciAI`). Yeni `tests/conftest.py`, testler başlamadan veri
+   klasörünü her zaman geçici bir klasöre yönlendiriyor.
+2. **Güvenlik testi:** `tests/test_storage_isolation.py` yalıtım bozulursa kırmızıya dönüyor.
+   conftest kapatılarak denendi; test gerçekten başarısız oldu.
+3. **pytest düzeltmesi:** `testpaths = tests` eklendi. pytest, `eski_kod/` kopyasındaki aynı adlı
+   dosyaları ve test olmayan `scripts/test_rag.py`'yi topluyordu ("import file mismatch").
+4. **API testi:** Aşırı uzun sorunun motora ulaşmadığını doğrulayan test eklendi.
+5. **Motor rehberi:** `docs/ilac_motoru.md` yazıldı. İki akış, tablolar, modül modül açıklama ve
+   telefona taşıma için 6 bulgu içeriyor.
+6. **Adım adım plan:** `YOL_HARITASI.md` dosyasına bölüm 12 eklendi.
+
+**Neden:** Eski motor telefona çevrilecek. Önce onu güvenle test edebilmeli ve tam olarak
+anlamalıyız.
+
+**Test sonucu:** Windows'ta **154/154 geçti**. `medicines.db` dosyasının SHA-256 özeti testlerden
+önce ve sonra aynı (`fb2de188…`), yani gerçek veriye dokunulmadı.
+
+**Önemli bulgu (rehber bölüm 4):** `retrieval._processed_candidates`, embedding'i olmayan ilaçları
+cevaplanabilir saymıyor. Telefonda embedding olmayacağı için birebir çeviri hiçbir ilacı
+cevaplayamaz. Faz 2 ve 4'te bu şart "pakette parçası var mı?" kontrolüyle değiştirilecek.
+
+**Dosyalar:**
+- `config.py`: veri klasörü mantığı (7 satır)
+- `tests/conftest.py`, `tests/test_storage_isolation.py`: yeni
+- `tests/test_api.py`: uzun soru testi
+- `pytest.ini`: `testpaths`
+- `.github/workflows/tests.yml`: `SIFACI_TEST_STORAGE_ROOT`
+- `docs/ilac_motoru.md`: yeni rehber
+
+**Nasıl denersin:**
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q        # 154 passed
+```
+Ardından `docs/ilac_motoru.md` dosyasını aç ve bölüm 1'deki şemayı kodla yan yana oku.
+
+**Öğrenme notu:**
+- **conftest.py:** pytest'in testlerden önce otomatik çalıştırdığı hazırlık dosyası. Ortak ayarlar buraya yazılır.
+- **Test yalıtımı:** Testlerin gerçek veriye dokunmadan, her seferinde boş ve temiz bir ortamda çalışması.
+- **SHA-256 özeti:** Bir dosyanın parmak izi. Tek bir bayt bile değişse özet tamamen değişir. "Dosya
+  değişmedi" iddiasını kanıtlamak için kullandık.
+
+**Sonraki adım:** Bölüm A1: mobil paket tasarımı. Paralelinde M1 dersi.
