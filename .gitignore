@@ -61,3 +61,6 @@ data/medicines/*
 *.db-wal
 *.sqlite
 *.sqlite3
+
+# Mobil uygulamanın indirilen kütüphaneleri (npm install ile yeniden kurulur)
+mobile/node_modules/

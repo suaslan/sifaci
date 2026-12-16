@@ -219,8 +219,8 @@ Takvim 7 aydır. Başlangıç ayı henüz belli değil (bkz. bölüm 9).
 
 ### Faz 5 — Cihaz içi kişisel veri katmanı (İP1: "veri tabanı mimarisi")
 - [ ] Şifreli SQLite (expo-sqlite + SQLCipher), WAL modu, anahtar güvenli depoda
-- [ ] Şema ve göç sistemi
-- [ ] Tablolar: `users`, `profiles`, `user_medications`, `dose_events`, `allergies`, `checkups`, `measurements`,
+- [x] Şema ve göç sistemi (`mobile/src/data/`)
+- [x] Tablolar: `users`, `profiles`, `user_medications`, `dose_events`, `allergies`, `checkups`, `measurements`,
       `reports`, `lab_results`, `notifications`, `symptom_events`, `symptom_medication_links`, `audit_log`
 - [ ] Repository modülleri ve sentetik veriyle testler
 - [ ] "Tüm verilerimi sil" işlevi
@@ -338,9 +338,9 @@ internet ve dış hizmet ister; hesap yalnızca telefonda durur.
       mobil sürümde sunucu yok. Bu cümlenin "masaüstü prototip API'si" olarak netleştirilmesi önerilir.
 - [ ] 7 aylık takvimin başlangıç ayı?
 - [ ] Sunucu barındırma sorusu kapandı: sunucu yok.
-- [ ] Profilde zorunlu sağlık alanlarının kesin listesi ([docs/uygulama_akisi.md](docs/uygulama_akisi.md) bölüm 6'daki öneri)
+- [x] Profilde zorunlu sağlık alanlarının kesin listesi → onaylandı (16 Aralık) ([docs/uygulama_akisi.md](docs/uygulama_akisi.md) bölüm 6'daki öneri)
 - [x] Giriş/Kayıt ekranı (Ekran 02) → **geri geldi**, hesap yalnızca telefonda (16 Aralık)
-- [ ] Şifre unutulursa ne olacak? Öneri: kayıtta bir kez gösterilen **kurtarma kodu**
+- [x] Şifre unutulursa → kayıtta bir kez gösterilen **kurtarma kodu** (16 Aralık)
 
 ## 11. Faz 1'den sonra: adım adım plan
 

@@ -25,7 +25,7 @@ Açılış → Bilgilendirme ve onay → Kayıt → Sağlık profili → Bildiri
    - *Perde arkası:* Bilgiler şifreli veritabanına yazılır, hiçbir yere gönderilmez. Şifrenin kendisi değil,
      geri çevrilemeyen özeti saklanır. Doğrulama e-postası veya SMS'i gönderilmez.
    - Sunucu olmadığı için başka telefondan giriş ve e-postayla şifre sıfırlama yoktur; ekranda açıkça yazılır.
-   - *Öneri, onay bekliyor:* Şifre unutulursa kullanmak için kayıtta bir kez **kurtarma kodu** gösterilir.
+   - ✅ *karar:* Şifre unutulursa kullanmak için kayıtta bir kez **kurtarma kodu** gösterilir.
    - **Sağlık profili:** Kayıttan hemen sonra doldurulur.
    - ✅ *karar:* **Sağlık açısından önemli alanlar zorunlu**, diğerleri isteğe bağlı (bkz. bölüm 6).
    - **Uygulama kilidi** (PIN veya parmak izi): ✅ *karar: isteğe bağlı.* Burada önerilir, sonradan Ayarlar'dan açılıp kapatılabilir.
@@ -134,16 +134,15 @@ hesabı için kullanılmaz.** Yanlış bilgi girilmesini önlemek için her zoru
 
 | Alan | Durum | Neden? |
 |------|-------|--------|
-| Doğum tarihi (yaş) | 🔴 Zorunlu *(öneri)* | Çocuk ve yaşlı kullanıcılara ilişkin prospektüs uyarıları |
-| Alerji durumu | 🔴 Zorunlu *(öneri)* | En az bir seçim: alerji listesi ya da açıkça "Bilinen alerjim yok". Alerji ↔ etken madde uyarısı |
-| Gebelik / emzirme durumu | 🔴 Zorunlu *(öneri)* | Gebelik ve emzirme uyarıları ("Geçerli değil" seçeneği var) |
-| Böbrek / karaciğer hastalığı | 🔴 Zorunlu *(öneri)* | Özel popülasyon uyarıları (Var / Yok / Bilmiyorum) |
+| Doğum tarihi (yaş) | 🔴 Zorunlu | Çocuk ve yaşlı kullanıcılara ilişkin prospektüs uyarıları |
+| Alerji durumu | 🔴 Zorunlu | En az bir seçim: alerji listesi ya da açıkça "Bilinen alerjim yok". Alerji ↔ etken madde uyarısı |
+| Gebelik / emzirme durumu | 🔴 Zorunlu | Gebelik ve emzirme uyarıları ("Geçerli değil" seçeneği var) |
+| Böbrek / karaciğer hastalığı | 🔴 Zorunlu | Özel popülasyon uyarıları (Var / Yok / Bilmiyorum) |
 | Ad | ⚪ İsteğe bağlı | Yalnızca selamlama için |
 | Boy, kilo | ⚪ İsteğe bağlı | BMI ve Boy-Kilo modülü |
 | Kronik hastalıklar, kan grubu | ⚪ İsteğe bağlı | Sağlık özeti PDF'i |
 
-> ⏳ **Onay bekliyor:** "Sağlık açısından önemli olanlar zorunlu" kararına göre hazırlanmış bir
-> öneridir. Kesin liste bir sonraki çalışmada onaylanacak.
+> ✅ **Onaylandı (16 Aralık 2026).**
 
 ---
 

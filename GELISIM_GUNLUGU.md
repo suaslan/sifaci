@@ -457,3 +457,35 @@ kapsam belgesi karşılaştırması ve 2209-A teknoloji listesi.
 **Dosyalar:** `YAPILACAKLAR.md` (yeni), `YOL_HARITASI.md` (eksik tablolar, etkileşim uyarısı, semptom analizi)
 
 **Sonraki adım:** 1.1 Kişisel veri tabanı.
+
+---
+
+## 2026-12-16 — Adım 1.1: Kişisel veri tabanı
+
+**Ne yaptım:** Telefondaki kişisel veri tabanının tablolarını ve güncelleme sistemini yazdım.
+
+**Neden:** Hesap, ilaçlar, hatırlatıcılar ve raporlar bu tabloların üstüne kurulacak.
+
+**Dosyalar:**
+- `mobile/src/data/schema.ts`: bütün tablolar ve kuralları. Okumaya buradan başla
+- `mobile/src/data/migrate.ts`: veritabanını açılışta hazırlar, sürümünü yükseltir
+- `mobile/src/data/database.ts`: kodun veritabanıyla konuşma sözleşmesi
+- `mobile/tests/`: 6 test
+- `.github/workflows/tests.yml`: mobil testler her PR'da çalışır
+
+**Nasıl denersin:**
+```powershell
+cd mobile
+npm install
+npm test
+```
+
+**Kararlar:** Şifre unutulursa kurtarma kodu kullanılacak. Zorunlu profil alanları onaylandı.
+
+**Henüz yok:** Veritabanı telefonda denenmedi ve şifreleme eklenmedi (adım 1.25).
+
+**Öğrenme notu:**
+- **Göç (migration):** Uygulama güncellenince tabloları, içindeki veriyi koruyarak yeni hâline getiren adım.
+- **Yabancı anahtar:** Bir kaydın sahibini gösteren bağ. Hesap silinince ona bağlı kayıtlar da silinir.
+
+**Sonraki adım:** 1.2 Hesap.
