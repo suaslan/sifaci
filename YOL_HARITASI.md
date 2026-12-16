@@ -9,11 +9,13 @@
 **Kaynak belgeler**
 | Belge | Yer | Rolü |
 |-------|-----|------|
-| 2209-A araştırma önerisi (V4) | Yerel, **depoda değil** (kişisel bilgi içerir) | **Bağlayıcı belge.** Hipotez, iş paketleri, takvim, ölçümler |
-| Mobil uygulama kapsam belgesi | [docs/Sifaci_AI_Mobil_Uygulama_Proje_Dosyasi.docx](docs/Sifaci_AI_Mobil_Uygulama_Proje_Dosyasi.docx) | Ekranlar, veri modeli, iş akışları |
+| 2209-A araştırma önerisi (V4) | Yerel, **depoda değil** (kişisel bilgi içerir) | **Yalnızca teknoloji** için esas (ör. ONNX Runtime GenAI, cihazda çalışma) |
+| Mobil uygulama kapsam belgesi | [docs/Sifaci_AI_Mobil_Uygulama_Proje_Dosyasi.docx](docs/Sifaci_AI_Mobil_Uygulama_Proje_Dosyasi.docx) | **Ana belge.** Amaç, ekranlar, iş akışları, özellikler, veri modeli |
 | Tasarım panosu | [docs/tasarim_panosu.png](docs/tasarim_panosu.png) | Kavramsal arayüz taslağı (nihai ekranlar değil) |
 
-İki belge çeliştiğinde **2209-A geçerlidir.**
+**Kural (16 Aralık 2026):** Projenin amacı, ekranları ve işleyişi **kapsam belgesine** uyar. 2209-A'dan yalnızca
+teknoloji kısımları alınır. Temel amaç değişmez: yapay zekâ **tüm ilaçlarla** ilgili soruları, embedding +
+FTS5 aramasıyla, bugün hazır olan ilaçlarda olduğu gibi cevaplar.
 
 ---
 
@@ -82,7 +84,8 @@ Kodun her parçası bu soruya cevap üretecek şekilde **ölçülebilir** yazıl
 - **Model çalışmasa da cevap verilir.** Eski motor net prospektüs sorularını zaten modelsiz
   cevaplıyor. Model yavaşsa ya da yoksa motor kaynak bölümlerini doğrudan gösterir.
   Bu, 2209-A'daki B planının ta kendisi.
-- **Telefonda önce FTS5 araması kullanılır.** Embedding modeli 600 MB ettiği için sonraya bırakılır.
+- **Telefonda da aynı arama mantığı hedeflenir:** embedding + FTS5. Embedding modelinin (~500 MB) ve vektörlerin
+  telefona nasıl sığacağı A0.6'da ölçülüp kararlaştırılacak.
 - **FastAPI'nin rolü:** 2209-A'ya göre FastAPI masaüstü prototipte ve otomatik testlerde
   kullanılır. Mobil sürümde sunucu yoktur.
 
@@ -332,6 +335,8 @@ Teknoloji: **React Native + Expo + TypeScript**. Aynı kod Android ve iPhone'da 
 - [ ] 7 aylık takvimin başlangıç ayı?
 - [ ] Sunucu barındırma sorusu kapandı: sunucu yok.
 - [ ] Profilde zorunlu sağlık alanlarının kesin listesi ([docs/uygulama_akisi.md](docs/uygulama_akisi.md) bölüm 6'daki öneri)
+- [ ] Giriş/Kayıt ekranı (Ekran 02): kapsam belgesinde e-posta/telefon + şifreyle hesap var, plan ise
+      hesapsız. 16 Aralık kuralına göre yeniden kararlaştırılacak.
 
 ## 11. Faz 1'den sonra: adım adım plan
 
@@ -344,17 +349,16 @@ Ders hattı ilk haftalarda backend beklemez. Her adımın sonunda bir PR açıl�
 ### Bölüm A0 — 🎯 TAM KAPSAM: tüm TİTCK ve KÜB/KT verisi (öncelik 1, 13 Aralık kararı)
 
 > **Gereksinim:** Şifacı AI, TİTCK listesindeki **tüm ilaçlar ve tüm KÜB/KT belgeleri** üzerinde
-> sorunsuz çalışmalı. Bugün yalnızca 220 ilaç hazır, çünkü aktarım yer yetersizliğinden yarım kaldı.
-> Ölçümler: 30.454 belge, belgesi olan 15.263 ilaç, tüm belgeler için ~660 MB ham metin.
-> **D: 710 GB boş, C: %99 dolu.**
+> sorunsuz çalışmalı. Ölçümler: 30.454 belge, belgesi olan 15.263 ilaç, ~660 MB ham metin.
+> **Yarım kalmanın nedeni disk değil RAM'di** (16 Aralık): model tek metinde anlık ~2 GB ek bellek istiyor.
 
 | # | Ne yapılacak | Neden |
 |---|--------------|-------|
-| A0.1 | **Alan sorununun kaynağını bul:** C:'ye neyin yazdığını tespit et (Windows TEMP, Foundry, pip/HF önbellekleri, `.venv` dışı Python); hepsini D:'ye yönlendir | D:'de yer bol; sorun büyük olasılıkla C: |
-| A0.2 | **Bilgisayar hattını tüm veriye ölçekle:** 30.454 belgeyi işle, yarım kalanları `--resume` ile sürdür, hataları sınıflandır, ilerlemeyi izle | Tam kapsamın ön koşulu |
+| A0.1 ✅ | **Bellek sorununu çöz:** bellek azsa bekle, hata olursa modeli yeniden yükle, her belgeyi hemen kaydet, açılmazsa güvenle duraklat; işlemeyi ekran kartına al | Bellek hatası belgeleri başarısız sayıyordu; ekran kartı ~3 kat hızlı |
+| A0.2 ⏳ | **Tüm veriyi işle:** 30.454 belge aynı modelle, embedding'leriyle işlenir; `--resume` ile sürer, hatalar sınıflandırılır | Tam kapsamın ön koşulu |
 | A0.3 | **Saklama politikası:** PDF'ten metin çıkarıldıktan sonra PDF'i tutma veya silme seçeneği; içerik özetiyle değişiklik takibi | Disk kullanımını öngörülebilir kılmak |
 | A0.4 | **Tekilleştirme:** Aynı içerikli belgeleri (ör. aynı firmanın farklı ambalajları) tek kopya olarak sakla | Bilgisayarda ve telefonda yer kazanmak |
-| A0.5 | **Embedding'i zorunlu olmaktan çıkar:** Bir ilacın cevaplanabilmesi için embedding şart olmasın (FTS yeterli). Embedding bilgisayarda isteğe bağlı ve arka planda üretilsin | Embedding darboğazı kapsamı kısıtlamasın; telefon zaten FTS kullanacak |
+| A0.5 | **Cevap kalitesi:** "Admiraz 1 mg kullanmadan önce…" sorusu kaynak varken cevapsız kalıyor; bazı "uyarıları nelerdir?" cevapları anlamsız. Nedenlerini bul, düzelt, senaryo testi ekle | Embedding **zorunlu kalır** (16 Aralık); hedef her ilaca düzgün cevap |
 | A0.6 | **Telefon paketi boyut stratejisi:** yalnızca gerekli bölümler, sıkıştırma, tekilleştirme, FTS indeks boyutu; hedef boyut belirleme | ~660 MB ham metin telefona olduğu gibi sığmaz |
 | A0.7 | **Ölçek testleri:** Tüm veriyle ilaç bulma ve arama süresi (bilgisayarda ve A35'te), doğruluk örneklemi | "Sorunsuz çalışma" iddiasını ölçmek |
 
@@ -416,7 +420,7 @@ Ders hattı ilk haftalarda backend beklemez. Her adımın sonunda bir PR açıl�
 - Çıkarım motoru **ONNX Runtime GenAI** (Kotlin + Swift köprü), model Qwen2.5-0.5B int4.
 - Kişisel veri **şifreli SQLite** (SQLCipher), WAL modu.
 - Eski kodun yapısı korunur (Streamlit ve Next.js dahil); FastAPI masaüstü prototip ve test katmanıdır.
-- Telefonda önce FTS5; embedding sonra değerlendirilir.
+- Arama mantığı değişmez: embedding + FTS5. Telefondaki boyut çözümü A0.6'da belirlenir.
 - Model ve ilaç paketi ilk açılışta indirilir; bu indirmeler kişisel veri taşımaz.
 - Testlerde yalnızca sentetik veri kullanılır.
 - Mağaza notu (ileride): Google Play için tek seferlik 25$, Apple için yıllık 99$ geliştirici hesabı.

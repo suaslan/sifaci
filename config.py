@@ -238,6 +238,15 @@ MEDICINE_CANDIDATE_LIMIT = _environment_int("MEDICINE_CANDIDATE_LIMIT", 20, mini
 SYNC_MIN_FREE_GB = _environment_float(
     "SYNC_MIN_FREE_GB", 0.75, minimum=0.25, maximum=100.0
 )
+# Embedding modeli tek metinde anlık ~2 GB ek bellek ister (16.12.2026 ölçümü).
+# Bundan az yer varsa hat çökmek yerine bekler; süre dolarsa güvenle duraklar.
+EMBEDDING_MIN_FREE_MEMORY_GB = _environment_float(
+    "EMBEDDING_MIN_FREE_MEMORY_GB", 2.5, minimum=0.0, maximum=64.0
+)
+EMBEDDING_MEMORY_WAIT_SECONDS = _environment_float(
+    "EMBEDDING_MEMORY_WAIT_SECONDS", 600.0, minimum=0.0, maximum=86_400.0
+)
+EMBEDDING_MEMORY_RETRIES = _environment_int("EMBEDDING_MEMORY_RETRIES", 3, minimum=1)
 
 
 # İlacabak ikincil veri sağlayıcısı
