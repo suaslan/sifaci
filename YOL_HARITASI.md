@@ -73,9 +73,9 @@ Kodun her parçası bu soruya cevap üretecek şekilde **ölçülebilir** yazıl
 ### Neden böyle?
 - **Python telefonda çalışmaz.** Eski motorun soru cevaplayan kısmı TypeScript'e **çevrilir**.
   Modül adları korunur (`intents.py` → `intents.ts`). Ağır işler Python'da kalır.
-- **Hesap ve sunucu yok.** Veri cihazda olduğu için kullanıcı hesabı gerekmez. Bunun yerine
-  isteğe bağlı **uygulama kilidi** (PIN veya parmak izi) olur. "Giriş/Kayıt" ekranı (Ekran 02),
-  "profil oluşturma ve kilit" ekranına dönüşür.
+- **Hesap var, sunucu yok.** Giriş/Kayıt ekranı (Ekran 02) kapsam belgesindeki gibi durur: e-posta veya
+  telefon + şifre. Hesap **yalnızca telefonda** tutulur, hiçbir yere gönderilmez. Şifrenin kendisi değil,
+  geri çevrilemeyen özeti saklanır. **Uygulama kilidi** (PIN veya parmak izi) isteğe bağlı olarak kalır.
 - **Veri telefonda şifreli durur.** SQLite, SQLCipher ile şifrelenir; anahtar telefonun güvenli
   deposunda (Android Keystore / iOS Keychain) tutulur.
 - **ONNX Runtime GenAI için hazır React Native paketi yok.** Bu yüzden ince bir Expo yerel
@@ -306,11 +306,12 @@ Teknoloji: **React Native + Expo + TypeScript**. Aynı kod Android ve iPhone'da 
 | M16 | Otomatik tamamlama (telefondaki ilaç paketinden) | 07'ye ekleme | Faz 4 |
 | M17 | Kamera ve dosya seçme, **doğrulama formu** | 10 Raporlar | Faz 9 |
 | M18 | Grafikler | 11 Karşılaştırma, 12 Boy-Kilo grafiği | Faz 10 |
-| M19 | Uygulama kilidi (biyometrik), iPhone'da test, platform farkları | 02 Kilit | Faz 12 |
+| M19 | Uygulama kilidi (biyometrik), iPhone'da test, platform farkları | 02 Giriş/Kayıt, kilit | Faz 12 |
 
 **Tema renkleri:** ana `#A81932`, vurgu `#E66C7C`, zemin `#FFF1F2`, kartlar beyaz.
 **Alt gezinme:** Ana Sayfa · İlaçlarım · Şifacı AI · Raporlar · Profil
-**Tasarım notu:** Panodaki "Google/Apple ile devam et" butonları kaldırılır, çünkü hesap yok.
+**Tasarım notu:** Panodaki "Google/Apple ile devam et" butonları kaldırılır, çünkü bunlar
+internet ve dış hizmet ister; hesap yalnızca telefonda durur.
 
 ---
 
@@ -335,8 +336,8 @@ Teknoloji: **React Native + Expo + TypeScript**. Aynı kod Android ve iPhone'da 
 - [ ] 7 aylık takvimin başlangıç ayı?
 - [ ] Sunucu barındırma sorusu kapandı: sunucu yok.
 - [ ] Profilde zorunlu sağlık alanlarının kesin listesi ([docs/uygulama_akisi.md](docs/uygulama_akisi.md) bölüm 6'daki öneri)
-- [ ] Giriş/Kayıt ekranı (Ekran 02): kapsam belgesinde e-posta/telefon + şifreyle hesap var, plan ise
-      hesapsız. 16 Aralık kuralına göre yeniden kararlaştırılacak.
+- [x] Giriş/Kayıt ekranı (Ekran 02) → **geri geldi**, hesap yalnızca telefonda (16 Aralık)
+- [ ] Şifre unutulursa ne olacak? Öneri: kayıtta bir kez gösterilen **kurtarma kodu**
 
 ## 11. Faz 1'den sonra: adım adım plan
 
@@ -416,7 +417,7 @@ Ders hattı ilk haftalarda backend beklemez. Her adımın sonunda bir PR açıl�
 3. Dersler ilk günden başlar. B3'te uygulamayı kendi telefonunda görürsün.
 
 ## 12. Bilinçli kararlar
-- Her şey cihazda: ilaç motoru, OCR ve kişisel veri. Sunucu ve hesap yok.
+- Her şey cihazda: ilaç motoru, OCR ve kişisel veri. Sunucu yok; **kullanıcı hesabı yalnızca telefonda** (16 Aralık).
 - Çıkarım motoru **ONNX Runtime GenAI** (Kotlin + Swift köprü), model Qwen2.5-0.5B int4.
 - Kişisel veri **şifreli SQLite** (SQLCipher), WAL modu.
 - Eski kodun yapısı korunur (Streamlit ve Next.js dahil); FastAPI masaüstü prototip ve test katmanıdır.

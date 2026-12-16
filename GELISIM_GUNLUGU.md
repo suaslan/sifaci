@@ -426,3 +426,21 @@ Aynı anda iki kopya çalıştırma. Ctrl+C ile durdurabilirsin; aynı komut kal
   görünse de o an yer yoksa program hata verir.
 
 **Sonraki adım:** Tam işlemeyi izlemek (A0.2) ve cevap kalitesi hatalarını düzeltmek (A0.5).
+
+---
+
+## 2026-12-16 — Karar: Giriş/Kayıt ekranı geri geldi
+
+**Ne yaptım:** Giriş/Kayıt ekranını (Ekran 02) plana ve uygulama akışına geri ekledim. Henüz ekran kodu yok.
+
+**Neden:** Ana belge olan kapsam belgesinde hesap var. Hesap yalnızca telefonda duracağı için sağlık verileri
+yine dışarı çıkmıyor.
+
+**Sonucu:** Sunucu olmadığından e-postayla şifre sıfırlama ve başka telefondan giriş yok.
+
+**Dosyalar:** `YOL_HARITASI.md`, `docs/uygulama_akisi.md`
+
+**Öğrenme notu:** **Şifre özeti (hash):** Şifreden üretilen ve geri çevrilemeyen bir parmak izi. Girişte yazılan
+şifrenin özeti kayıtlı özetle karşılaştırılır; böylece şifrenin kendisi hiç saklanmaz.
+
+**Sonraki adım:** Şifre unutulunca kullanılacak yöntemi onaylamak (öneri: kurtarma kodu).
