@@ -444,3 +444,16 @@ yine dışarı çıkmıyor.
 şifrenin özeti kayıtlı özetle karşılaştırılır; böylece şifrenin kendisi hiç saklanmaz.
 
 **Sonraki adım:** Şifre unutulunca kullanılacak yöntemi onaylamak (öneri: kurtarma kodu).
+
+---
+
+## 2026-12-16 — Takip dosyası ve belge karşılaştırması
+
+**Ne yaptım:** `YAPILACAKLAR.md` dosyasını hazırladım: yapılanlar, sıralı yapılacaklar, senden beklenenler,
+kapsam belgesi karşılaştırması ve 2209-A teknoloji listesi.
+
+**Neden:** Projeyi tek bir sıralı listeden adım adım ilerletmek için. Sıra, kapsam belgesinin 3 aşamasına uyar.
+
+**Dosyalar:** `YAPILACAKLAR.md` (yeni), `YOL_HARITASI.md` (eksik tablolar, etkileşim uyarısı, semptom analizi)
+
+**Sonraki adım:** 1.1 Kişisel veri tabanı.

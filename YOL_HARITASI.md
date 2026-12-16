@@ -3,7 +3,8 @@
 **Proje adı:** Şifacı AI — Microsoft ONNX Runtime GenAI ve RAG Tabanlı Mobil Sağlık ve İlaç Yönetim Asistanı
 **Kurum:** Malatya Turgut Özal Üniversitesi · **Çerçeve:** TÜBİTAK 2209-A araştırma önerisi + bitirme projesi
 
-> Bu dosya projenin pusulasıdır. Her adım bitince işaretlenir (`[x]`),
+> **Yapılan ve yapılacak işler, sırasıyla: [YAPILACAKLAR.md](YAPILACAKLAR.md).** Sıra konusunda o dosya geçerlidir;
+> bu dosya teknik ayrıntıyı anlatır. Her adım bitince işaretlenir (`[x]`),
 > yapılanların ayrıntılı raporu `GELISIM_GUNLUGU.md` dosyasına yazılır.
 
 **Kaynak belgeler**
@@ -219,8 +220,8 @@ Takvim 7 aydır. Başlangıç ayı henüz belli değil (bkz. bölüm 9).
 ### Faz 5 — Cihaz içi kişisel veri katmanı (İP1: "veri tabanı mimarisi")
 - [ ] Şifreli SQLite (expo-sqlite + SQLCipher), WAL modu, anahtar güvenli depoda
 - [ ] Şema ve göç sistemi
-- [ ] Tablolar: `profile`, `user_medications`, `dose_events`, `allergies`, `checkups`, `appointments`,
-      `measurements`, `symptom_events`, `reports`, `lab_results`
+- [ ] Tablolar: `users`, `profiles`, `user_medications`, `dose_events`, `allergies`, `checkups`, `measurements`,
+      `reports`, `lab_results`, `notifications`, `symptom_events`, `symptom_medication_links`, `audit_log`
 - [ ] Repository modülleri ve sentetik veriyle testler
 - [ ] "Tüm verilerimi sil" işlevi
 
@@ -245,7 +246,7 @@ Takvim 7 aydır. Başlangıç ayı henüz belli değil (bkz. bölüm 9).
 
 ### Faz 8 — Alerjiler, Boy-Kilo, Kontroller, Randevular, Semptom Günlüğü (Ekran 09, 12, 13 + yeni)
 - [ ] Alerjiler (acil durumda göster), boy-kilo (BMI, hedef), rutin kontroller (sonraki tarih)
-- [ ] **Doktor randevuları** ve bildirimleri (2209-A'da var)
+- [ ] (İsteğe bağlı) Doktor randevuları: yalnızca 2209-A'da var, kapsam belgesinde yok
 - [ ] **Semptom günlüğü**: belirti türü, başlangıç-bitiş, 1–10 şiddet, not; ilaçla aynı zaman çizelgesi
       (dil kuralı: "birlikte görülmek, ilacın neden olduğunu kanıtlamaz")
 
@@ -268,6 +269,8 @@ Takvim 7 aydır. Başlangıç ayı henüz belli değil (bkz. bölüm 9).
 
 ### Faz 11 — Akıllı modüller
 - [ ] Alerji ↔ etken madde uyarısı, kaynaklı ("uyarı yok" demek "güvenli" demek değildir)
+- [ ] İlaç etkileşimi uyarısı, kaynaklı (kapsam belgesi, Aşama 3)
+- [ ] Semptom analizi: ilaca başlamadan önceki ve sonraki sıklık; semptom özeti PDF'i
 - [ ] Kullanım alışkanlıkları (alındı, gecikti, atlandı dağılımı)
 - [ ] Doktora paylaşılabilir sağlık özeti PDF'i: cihazda üretilir, kullanıcı kendisi paylaşır
 
