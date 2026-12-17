@@ -62,6 +62,14 @@ from src.memory_guard import MemoryPressureError, is_memory_error, wait_for_memo
 
 _SENTINEL = object()
 _RETRYABLE_HTTP_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+# Geçici ağ sorunları. ChunkedEncodingError: indirme yarıda koptu (17.12.2026'da
+# bilgisayar uykudan uyanınca bu hata bütün hattı durdurmuştu).
+_TRANSIENT_NETWORK_ERRORS = (
+    requests.ConnectionError,
+    requests.Timeout,
+    requests.exceptions.ChunkedEncodingError,
+    requests.exceptions.ContentDecodingError,
+)
 
 
 class PipelineError(RuntimeError):
@@ -168,7 +176,7 @@ class PipelineMetrics:
 
 
 def _is_retryable_download_error(error: BaseException) -> bool:
-    if isinstance(error, (requests.ConnectionError, requests.Timeout)):
+    if isinstance(error, _TRANSIENT_NETWORK_ERRORS):
         return True
     if not isinstance(error, requests.HTTPError):
         return False
@@ -239,7 +247,7 @@ class PersistentPdfDownloader:
             content = retryer(download_once)
         except PipelineError:
             raise
-        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as error:
+        except (*_TRANSIENT_NETWORK_ERRORS, requests.HTTPError) as error:
             raise PipelineError(
                 f"{url}: {error}",
                 retryable=True,
@@ -434,6 +442,15 @@ def _download_worker(
                         download_seconds=time.perf_counter() - started,
                     )
                     database_queue.put(_failure_event(task, "download", error))
+                except (requests.RequestException, OSError) as error:
+                    # Beklenmedik bir ağ veya dosya hatası yalnızca bu belgeyi
+                    # etkiler; belge sonraki --resume'da yeniden denenir.
+                    failure = PipelineError(f"{task.document_url}: {error}", retryable=True)
+                    metrics.add(
+                        failed_retryable=1,
+                        download_seconds=time.perf_counter() - started,
+                    )
+                    database_queue.put(_failure_event(task, "download", failure))
             except BaseException as error:
                 fatal_errors.put(error)
                 stop_event.set()

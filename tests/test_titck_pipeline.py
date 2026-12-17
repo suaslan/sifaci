@@ -164,7 +164,11 @@ def test_downloader_retries_transient_http_then_succeeds(monkeypatch, status_cod
 
 @pytest.mark.parametrize(
     "network_error",
-    [requests.ConnectionError("DNS failure"), requests.Timeout("timeout")],
+    [
+        requests.ConnectionError("DNS failure"),
+        requests.Timeout("timeout"),
+        requests.exceptions.ChunkedEncodingError("Connection broken: IncompleteRead"),
+    ],
 )
 def test_downloader_retries_network_error_then_succeeds(monkeypatch, network_error):
     downloader = PersistentPdfDownloader(retry_wait=wait_none())
@@ -363,3 +367,41 @@ def test_resume_requeues_pre_ocr_permanent_failures(tmp_path):
     assert stored["status"] == "FAILED_RETRYABLE"
     assert [row["document_id"] for row in resumed] == [document_id]
     assert requeue_ocr_documents(database_path=database_path) == 0
+
+
+def test_unexpected_download_error_fails_only_its_document(tmp_path, monkeypatch):
+    """Bir belgedeki beklenmedik ağ hatası bütün hattı durdurmamalı."""
+
+    database_path = tmp_path / "pipeline.db"
+    initialize_database(database_path)
+    for index in range(2):
+        medicine_id = insert_medicine(f"TEST {index} MG", database_path=database_path)
+        register_document_catalog(
+            [
+                {
+                    "medicine_id": medicine_id,
+                    "document_type": "KT",
+                    "document_url": f"https://www.titck.gov.tr/{index}.pdf",
+                }
+            ],
+            database_path=database_path,
+        )
+
+    def fake_download(self, url):
+        if url.endswith("0.pdf"):
+            raise requests.exceptions.InvalidURL("beklenmedik")
+        return b"%PDF-test", 0
+
+    monkeypatch.setattr(PersistentPdfDownloader, "download", fake_download)
+    monkeypatch.setattr(titck_pipeline, "_extract_pdf_text", lambda path: "")
+
+    result = run_document_pipeline(
+        sync_run_id=create_sync_run("test", database_path=database_path),
+        min_free_gb=0.0,
+        database_path=database_path,
+        embedding_function=lambda texts: [[1.0] for _ in texts],
+        show_progress=False,
+    )
+
+    assert result["downloaded"] == 1
+    assert result["failed_retryable"] >= 1
