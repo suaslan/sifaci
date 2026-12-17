@@ -15,13 +15,17 @@ import { AccountService, AuthError } from "../src/auth/accounts.ts";
 import { prepareDatabase } from "../src/data/migrate.ts";
 import { MedicationService, MedicationValidationError } from "../src/medications/medications.ts";
 import { localDateKey } from "../src/shared/dates.ts";
+import { StockService } from "../src/medications/stock.ts";
 import { ProfileService, ProfileValidationError, ageOn } from "../src/profile/profile.ts";
 import { openNodeDatabase } from "../tests/node_database.ts";
 
 const folder = mkdtempSync(join(tmpdir(), "sifaci-demo-"));
 const db = openNodeDatabase(join(folder, "kisisel.db"));
 // Kilit süresini beklemeden göstermek için saati elle ilerletebiliyoruz.
-const clock = { time: Date.now() };
+// Tanıtım her çalıştırıldığında aynı sonucu versin diye saat bugünün öğlesine sabitlenir.
+const noon = new Date();
+noon.setHours(12, 0, 0, 0);
+const clock = { time: noon.getTime() };
 const accounts = new AccountService({
   db,
   randomBytes: (n) => new Uint8Array(randomBytes(n)),
@@ -116,7 +120,7 @@ try {
       { time: "20:00", amount: 1 },
       { time: "08:00", amount: 1 },
     ],
-    stockAmount: 20,
+    stockAmount: 8,
     startDate: today,
   });
   await medications.addMedication(account.userId, {
@@ -135,6 +139,30 @@ try {
     const times = medication.times.map((t) => `${t.time} (${t.amount} ${medication.doseUnit})`);
     show(`Aktif: ${medication.name}`, `${plan}, ${times.join(" ve ")}`);
   }
+
+  title("Stok ve bitiş uyarısı");
+  const stock = new StockService({ db, now: () => new Date(clock.time) });
+  const describe = async () => {
+    const forecast = await stock.forecast(account.userId, parol.medicationId);
+    const current = (await medications.getMedication(account.userId, parol.medicationId)).stockAmount;
+    return forecast.status === "runs_out"
+      ? `${current} tablet, ${forecast.daysLeft} gün sonra (${forecast.runOutDate}) yetmeyecek`
+      : `${current} tablet, yeterli`;
+  };
+  show("PAROL stoğu", await describe());
+  const alert = async () =>
+    (await stock.listStockAlerts(account.userId)).map((a) => `${a.name} (${a.level})`).join(", ") ||
+    "yok";
+  show("Ana sayfa stok uyarısı", await alert());
+  await stock.consumeStock(account.userId, parol.medicationId, 1);
+  await stock.consumeStock(account.userId, parol.medicationId, 1);
+  show("2 doz alındı", await describe());
+  show("Ana sayfa stok uyarısı", await alert());
+  await stock.addStock(account.userId, parol.medicationId, 20);
+  show("Yeni kutu (+20)", await describe());
+  show("Ana sayfa stok uyarısı", await alert());
+
+  title("İlacı bırakma");
   await medications.stopMedication(account.userId, parol.medicationId);
   show("PAROL bırakıldı; Aktif / Geçmiş sekmesi", [
     (await medications.listMedications(account.userId, "active")).length,

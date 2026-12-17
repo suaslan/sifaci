@@ -586,3 +586,32 @@ yardımcılarını ortak bir dosyaya taşıdım ve tanıtıma ilaç adımını e
 Böylece bir hesap, başka bir hesabın verisine kimlik numarasını tahmin ederek ulaşamaz.
 
 **Sonraki adım:** 1.6 Stok: alınınca düşme, bitiş tahmini, bitişe 3 gün kala uyarı.
+
+---
+
+## 2026-12-17 — Adım 1.6: Stok
+
+**Ne yaptım:** Stoğun düşmesini, geri alınmasını, kutu eklenmesini, bitiş tahminini ve 3 gün kala uyarıyı yazdım.
+Hangi gün hangi dozun alınacağını bulan plan hesabını ayrı bir dosyaya koydum; 1.7 Hatırlatıcılar da onu kullanacak.
+
+**Neden böyle:**
+- Bitiş tahmini "stok ÷ günlük ortalama" ile değil, planı gün gün ileri sararak yapılıyor. Haftada iki gün
+  alınan ilaçta ortalama yanlış günü gösterirdi.
+- Stok eksiye düşmüyor. Yetmediği hâlde "alındı" denirse eksik miktar bildiriliyor; bu, sayının gerçekle
+  uyuşmadığını gösteriyor.
+- Yarım tablet gibi küsuratlarda bilgisayarın yuvarlama hatası (0,1 + 0,2 ≠ 0,3) temizleniyor.
+
+**Dosyalar:**
+- `mobile/src/medications/stock.ts`: stok ve tahmin. Okumaya buradan başla
+- `mobile/src/medications/schedule.ts`: plan hesabı
+- `mobile/tests/stock.test.ts`: 15 test (mobilde toplam 56)
+
+**Nasıl denersin:** `mobile` klasöründe `npm test` ve `npm run demo`. Tanıtım saati öğlene sabitlendi;
+böylece her çalıştırmada aynı sonuç çıkar.
+
+**Henüz yok:** "Alındı" düğmesinin stoğu düşürmesi ve stok bildirimi 1.7'de bağlanacak.
+
+**Öğrenme notu:** **Kayan nokta (floating point):** Bilgisayar ondalıklı sayıları ikilik tabanda yaklaşık tutar.
+Bu yüzden 0,1 + 0,2 sonucu 0,30000000000000004 çıkar. Para ve ilaç miktarı gibi yerlerde sonucu yuvarlamak gerekir.
+
+**Sonraki adım:** 1.7 Doz planı ve hatırlatıcılar.
