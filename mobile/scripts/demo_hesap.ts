@@ -13,6 +13,7 @@ import { join } from "node:path";
 
 import { AccountService, AuthError } from "../src/auth/accounts.ts";
 import { prepareDatabase } from "../src/data/migrate.ts";
+import { ProfileService, ProfileValidationError, ageOn } from "../src/profile/profile.ts";
 import { openNodeDatabase } from "../tests/node_database.ts";
 
 const folder = mkdtempSync(join(tmpdir(), "sifaci-demo-"));
@@ -60,6 +61,33 @@ try {
   });
   show("Hesap", `${account.identifier} (#${account.userId})`);
   show("Kurtarma kodu (yalnızca bir kez gösterilir)", recoveryCode);
+
+  title("Sağlık profili");
+  const profiles = new ProfileService({ db, now: () => new Date(clock.time) });
+  show("Profil ekranı açılmalı mı", await profiles.needsProfile(account.userId));
+  try {
+    await profiles.saveProfile(account.userId, {
+      birthDateStatus: "known",
+      birthDate: "2031-01-01",
+      allergyStatus: "",
+    });
+  } catch (error) {
+    if (!(error instanceof ProfileValidationError)) throw error;
+    show("Eksik/hatalı alanlar", error.issues.map((i) => `${i.field}=${i.code}`).join(", "));
+  }
+  const profile = await profiles.saveProfile(account.userId, {
+    birthDateStatus: "known",
+    birthDate: "1990-05-17",
+    allergyStatus: "has",
+    pregnancyStatus: "declined",
+    kidneyDisease: "no",
+    liverDisease: "unknown",
+    bloodType: "o+",
+  });
+  show("Kaydedildi; yaş", ageOn(profile.birthDate, new Date(clock.time)));
+  show("Gebelik", `${profile.pregnancyStatus} (belirtmek istemiyorum)`);
+  show("Karaciğer", `${profile.liverDisease} (bilmiyorum)`);
+  show("Kan grubu (o+ yazıldı)", profile.bloodType);
 
   title("Veritabanında ne saklanıyor?");
   const row = await db.get<{ password_hash: string }>("SELECT password_hash FROM users");

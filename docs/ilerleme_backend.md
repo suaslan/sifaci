@@ -50,12 +50,21 @@ Tasarım, 2209-A'daki gizlilik hedefini izler: **kişisel sağlık verisi telefo
   Kod tek kullanımlıktır.
 - **Denetim kaydı:** Giriş, çıkış ve şifre değişikliği gibi olaylar kaydedilir; sağlık verisi bu kayda yazılmaz.
 
+## 4. Sağlık profili
+
+- Zorunlu alanlar: yaş, alerji durumu, gebelik/emzirme, böbrek ve karaciğer hastalığı. Hepsinde
+  "Bilmiyorum" ve "Belirtmek istemiyorum" seçeneği var.
+- Gelecekteki doğum tarihi ve 31 Şubat gibi var olmayan tarihler reddediliyor. Eksik alanların
+  hepsi tek seferde bildiriliyor.
+- Bu bilgiler yalnızca kaynaktaki ilgili uyarıları öne çıkarmak için kullanılacak; kişiye özel doz
+  hesabı yapılmayacak.
+
 ## Doğrulama
 
 | Test grubu | Sonuç |
 |------------|-------|
 | İlaç motoru (Python) | 163 test geçti |
-| Telefon backend'i (TypeScript) | 17 test geçti |
+| Telefon backend'i (TypeScript) | 27 test geçti |
 | GitHub otomatik testleri | Her değişiklikte iki grup da çalışır |
 
 Testlerde yalnızca uydurma (sentetik) veri kullanılır.
@@ -70,10 +79,11 @@ npm run demo
 Gösterim sırası:
 1. KVKK onaysız kaydın reddi
 2. Onaylı kayıt ve kurtarma kodu
-3. Veritabanında şifre yerine özetinin durduğu
-4. Yanlış denemelerde kilit
-5. Kurtarma koduyla şifre yenileme ve kodun ikinci kez geçmemesi
-6. Hesap silinince sağlık kayıtlarının da silinmesi
+3. Sağlık profili: eksik alanların bildirilmesi ve "bilmiyorum" seçenekleri
+4. Veritabanında şifre yerine özetinin durduğu
+5. Yanlış denemelerde kilit
+6. Kurtarma koduyla şifre yenileme ve kodun ikinci kez geçmemesi
+7. Hesap silinince sağlık kayıtlarının da silinmesi
 
 ## Henüz yapılmayanlar
 
@@ -83,10 +93,9 @@ Gösterim sırası:
 
 ## Sıradaki adımlar
 
-1. Sağlık profili
-2. İlaçlarım, stok ve bitiş tahmini
-3. Doz planı ve hatırlatıcılar
-4. Alerji kayıtları
-5. Ana sayfa verisi
+1. İlaçlarım, stok ve bitiş tahmini
+2. Doz planı ve hatırlatıcılar
+3. Alerji kayıtları
+4. Ana sayfa verisi
 
 Ayrıntılı iş listesi: [YAPILACAKLAR.md](../YAPILACAKLAR.md)

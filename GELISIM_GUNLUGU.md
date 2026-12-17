@@ -537,3 +537,26 @@ npm run demo
 - **Tuz (salt):** Her özete eklenen rastgele değer. Aynı şifreyi kullanan iki kişinin özetleri farklı olur.
 
 **Sonraki adım:** 1.4 Sağlık profili.
+
+---
+
+## 2026-12-17 — Adım 1.4: Sağlık profili
+
+**Ne yaptım:** Profilin denetimini, kaydını ve güncellenmesini yazdım. Yaş hesabını ekledim ve profili tanıtıma koydum.
+
+**Neden böyle:**
+- Zorunlu alanların hepsinde "Bilmiyorum" ve "Belirtmek istemiyorum" var; kullanıcı yanlış bilgi girmeye zorlanmaz.
+- Eksik alanların hepsi tek seferde bildirilir; ekran her kutunun altında kendi hatasını gösterebilir.
+- Boy ve kilo, tarihçesi tutulabilsin diye profilde değil ölçümlerde saklanacak (adım 2.6).
+
+**Dosyalar:**
+- `mobile/src/profile/profile.ts`: profil. Okumaya buradan başla
+- `mobile/tests/profile.test.ts`: 10 test (mobilde toplam 27)
+- `mobile/scripts/demo_hesap.ts`: tanıtıma profil adımı eklendi
+
+**Nasıl denersin:** `mobile` klasöründe `npm test` ve `npm run demo`.
+
+**Öğrenme notu:** **Doğrulama (validation):** Kullanıcının girdiğini kaydetmeden önce denetlemek. Hatalı veri veritabanına
+hiç girmez; bizde hem kod hem veritabanı ayrı ayrı denetliyor.
+
+**Sonraki adım:** 1.5 İlaçlarım.
