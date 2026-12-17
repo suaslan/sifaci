@@ -59,12 +59,20 @@ Tasarım, 2209-A'daki gizlilik hedefini izler: **kişisel sağlık verisi telefo
 - Bu bilgiler yalnızca kaynaktaki ilgili uyarıları öne çıkarmak için kullanılacak; kişiye özel doz
   hesabı yapılmayacak.
 
+## 5. İlaçlarım
+
+- İlaç adı, doz birimi, plan, saatler, stok, başlangıç ve bitiş tarihi kaydedilir.
+- Dört plan türü: her gün, haftanın seçilen günleri, N günde bir, gerektiğinde.
+- Farklı saatlerde farklı miktar girilebilir (ör. sabah yarım, akşam 2 tablet).
+- Bırakılan ilaç silinmez, "Geçmiş" sekmesine taşınır. Bitiş tarihi geçen ilaç kendiliğinden geçmişe düşer.
+- Her kullanıcı yalnızca kendi ilaçlarını görebilir ve değiştirebilir.
+
 ## Doğrulama
 
 | Test grubu | Sonuç |
 |------------|-------|
 | İlaç motoru (Python) | 163 test geçti |
-| Telefon backend'i (TypeScript) | 27 test geçti |
+| Telefon backend'i (TypeScript) | 41 test geçti |
 | GitHub otomatik testleri | Her değişiklikte iki grup da çalışır |
 
 Testlerde yalnızca uydurma (sentetik) veri kullanılır.
@@ -80,10 +88,11 @@ Gösterim sırası:
 1. KVKK onaysız kaydın reddi
 2. Onaylı kayıt ve kurtarma kodu
 3. Sağlık profili: eksik alanların bildirilmesi ve "bilmiyorum" seçenekleri
-4. Veritabanında şifre yerine özetinin durduğu
-5. Yanlış denemelerde kilit
-6. Kurtarma koduyla şifre yenileme ve kodun ikinci kez geçmemesi
-7. Hesap silinince sağlık kayıtlarının da silinmesi
+4. İlaç ekleme, aktif ve geçmiş ilaçlar
+5. Veritabanında şifre yerine özetinin durduğu
+6. Yanlış denemelerde kilit
+7. Kurtarma koduyla şifre yenileme ve kodun ikinci kez geçmemesi
+8. Hesap silinince sağlık kayıtlarının da silinmesi
 
 ## Henüz yapılmayanlar
 
@@ -93,7 +102,7 @@ Gösterim sırası:
 
 ## Sıradaki adımlar
 
-1. İlaçlarım, stok ve bitiş tahmini
+1. Stok ve bitiş tahmini
 2. Doz planı ve hatırlatıcılar
 3. Alerji kayıtları
 4. Ana sayfa verisi

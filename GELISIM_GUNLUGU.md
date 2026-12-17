@@ -560,3 +560,29 @@ npm run demo
 hiç girmez; bizde hem kod hem veritabanı ayrı ayrı denetliyor.
 
 **Sonraki adım:** 1.5 İlaçlarım.
+
+---
+
+## 2026-12-17 — Adım 1.5: İlaçlarım
+
+**Ne yaptım:** İlaç ekleme, düzenleme, bırakma, silme ve "Aktif / Geçmiş" listelerini yazdım. Tarih
+yardımcılarını ortak bir dosyaya taşıdım ve tanıtıma ilaç adımını ekledim.
+
+**Neden böyle:**
+- Bırakılan ilaç silinmiyor, geçmişe taşınıyor. Doktora verilecek özet ve semptom analizi bu geçmişe dayanacak.
+  Yanlışlıkla eklenen ilaç için ayrıca tam silme var.
+- "Gerektiğinde" alınan ilaca saat girilemiyor; girilseydi yanlış hatırlatma kurulurdu.
+- Başka bir hesabın ilacı istendiğinde "bulunamadı" deniyor; ilacın var olup olmadığı bile belli olmuyor.
+- Gün hesabı yaz saati değişiminden etkilenmeyecek şekilde yapılıyor; hatırlatmalar yanlış güne kaymasın.
+
+**Dosyalar:**
+- `mobile/src/medications/medications.ts`: İlaçlarım. Okumaya buradan başla
+- `mobile/src/shared/dates.ts`: ortak tarih yardımcıları (profil de bunu kullanıyor)
+- `mobile/tests/medications.test.ts`: 14 test (mobilde toplam 41)
+
+**Nasıl denersin:** `mobile` klasöründe `npm test` ve `npm run demo`.
+
+**Öğrenme notu:** **Sahiplik denetimi:** Her sorguya "bu kayıt bu kullanıcıya mı ait?" koşulu eklemek.
+Böylece bir hesap, başka bir hesabın verisine kimlik numarasını tahmin ederek ulaşamaz.
+
+**Sonraki adım:** 1.6 Stok: alınınca düşme, bitiş tahmini, bitişe 3 gün kala uyarı.
