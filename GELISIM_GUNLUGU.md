@@ -377,3 +377,83 @@ Ardından `docs/ilac_motoru.md` dosyasını aç ve bölüm 1'deki şemayı kodla
 1. Zorunlu profil alanlarının onayı
 2. **A0.1:** C: sürücüsünün neden dolduğunu bul ve verileri D:'ye yönlendir
 3. A0.2'den itibaren tam kapsam çalışması (paralelinde M1 dersi)
+
+---
+
+## 2026-12-16 — Adım A0.1: Embedding bellek sorununun çözümü
+
+**Ne yaptım:**
+- Hatanın nedenini ölçtüm, düzelttim ve işlemeyi ekran kartına aldım.
+- 20 gerçek belgede denedim: 20/20 tamamlandı, 308 parça, 0 hata, 5 dk 55 sn.
+- Kalan tüm belgelerin işlenmesini başlattım.
+
+**Neden:**
+- Daha önce "C: dolu olduğu için durdu" demiştim; kayıtlar bunu doğrulamadı. Biten şey RAM'di.
+- Model tek metni işlerken anlık ~2 GB ek bellek istiyor. Hata çıkınca hat belgeleri başarısız sayıp
+  aynı dar bellekle sürüyordu. Grubu küçültmek işe yaramıyor, çünkü model metinleri zaten tek tek işliyor.
+
+| Ölçüm | İşlemci (CPU) | Ekran kartı (GPU) |
+|---|---|---|
+| Parça başına süre | 3,76 sn | 1,28–1,31 sn |
+| En yüksek bellek | 3,6 GB (24 parça) | 5,1 GB (300 parça) |
+| Kayıtlı vektörlere ortalama benzerlik | 0,990 | 0,992 |
+
+**Nasıl çalışıyor:** Bellek 2,5 GB'ın altındaysa hat bekler. Bellek hatasında modeli boşaltıp yeniden dener.
+Her belge biter bitmez kaydedilir. Bellek açılmazsa hat durur, belge "başarısız" sayılmaz ve `--resume` oradan sürer.
+Model, arama ve cevap mantığı değişmedi.
+
+**Dosyalar:**
+- `src/memory_guard.py`: yeni; bellek ölçme, bekleme, hatayı tanıma
+- `src/titck_pipeline.py`: belge belge kayıt, yeniden deneme, güvenli duraklatma
+- `config.py`: `EMBEDDING_MIN_FREE_MEMORY_GB`, `EMBEDDING_MEMORY_WAIT_SECONDS`, `EMBEDDING_MEMORY_RETRIES`
+- `tests/test_embedding_memory.py`: 7 yeni test (toplam 161 test geçti)
+- `YOL_HARITASI.md`: kapsam belgesi ana belge oldu; embedding zorunlu kalıyor
+
+**Nasıl denersin (PowerShell):**
+```powershell
+$env:EMBEDDING_DEVICE_TYPE = "GPU"
+.\.venv\Scripts\python.exe -m scripts.sync_titck --resume
+```
+Aynı anda iki kopya çalıştırma. Ctrl+C ile durdurabilirsin; aynı komut kaldığı yerden devam eder.
+
+**Bilinen eksikler:**
+- "Admiraz 1 mg kullanmadan önce nelere dikkat edilmeli?" sorusu, kaynak olduğu hâlde cevapsız kalıyor.
+- Bazı "uyarıları nelerdir?" sorularında küçük model anlamsız cevap veriyor (ör. Abstral, Actiq, Aclasta).
+
+**Öğrenme notu:**
+- **Embedding:** Metnin anlamını temsil eden sayı dizisi. Benzer anlamlı metinlerin dizileri de benzer olur.
+- **Bellek sıçraması:** Programın kısa süreliğine normalden çok fazla RAM istemesi. Ortalama kullanım düşük
+  görünse de o an yer yoksa program hata verir.
+
+**Sonraki adım:** Tam işlemeyi izlemek (A0.2) ve cevap kalitesi hatalarını düzeltmek (A0.5).
+
+---
+
+## 2026-12-16 — Karar: Giriş/Kayıt ekranı geri geldi
+
+**Ne yaptım:** Giriş/Kayıt ekranını (Ekran 02) plana ve uygulama akışına geri ekledim. Henüz ekran kodu yok.
+
+**Neden:** Ana belge olan kapsam belgesinde hesap var. Hesap yalnızca telefonda duracağı için sağlık verileri
+yine dışarı çıkmıyor.
+
+**Sonucu:** Sunucu olmadığından e-postayla şifre sıfırlama ve başka telefondan giriş yok.
+
+**Dosyalar:** `YOL_HARITASI.md`, `docs/uygulama_akisi.md`
+
+**Öğrenme notu:** **Şifre özeti (hash):** Şifreden üretilen ve geri çevrilemeyen bir parmak izi. Girişte yazılan
+şifrenin özeti kayıtlı özetle karşılaştırılır; böylece şifrenin kendisi hiç saklanmaz.
+
+**Sonraki adım:** Şifre unutulunca kullanılacak yöntemi onaylamak (öneri: kurtarma kodu).
+
+---
+
+## 2026-12-16 — Takip dosyası ve belge karşılaştırması
+
+**Ne yaptım:** `YAPILACAKLAR.md` dosyasını hazırladım: yapılanlar, sıralı yapılacaklar, senden beklenenler,
+kapsam belgesi karşılaştırması ve 2209-A teknoloji listesi.
+
+**Neden:** Projeyi tek bir sıralı listeden adım adım ilerletmek için. Sıra, kapsam belgesinin 3 aşamasına uyar.
+
+**Dosyalar:** `YAPILACAKLAR.md` (yeni), `YOL_HARITASI.md` (eksik tablolar, etkileşim uyarısı, semptom analizi)
+
+**Sonraki adım:** 1.1 Kişisel veri tabanı.

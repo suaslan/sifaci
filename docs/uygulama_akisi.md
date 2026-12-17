@@ -2,7 +2,7 @@
 
 > **Bu belge ne?** Uygulamanın açıldığı andan itibaren ne yaptığını, kullanıcının gözünden ve
 > perde arkasından anlatır. Ekranlar yazılırken ve tezde başvuru belgesi olarak kullanılır.
-> Kaynaklar: 2209-A önerisi, kapsam belgesi, tasarım panosu ve 13 Aralık 2026 kararları.
+> Kaynaklar: 2209-A önerisi, kapsam belgesi, tasarım panosu, 13 ve 16 Aralık 2026 kararları.
 > Ekran numaraları (01–13) [tasarım panosuna](tasarim_panosu.png) aittir.
 
 ---
@@ -10,7 +10,7 @@
 ## 1. İlk açılış (yalnızca bir kez)
 
 ```
-Açılış → Bilgilendirme ve onay → Profil oluşturma → Bildirim izni → Ana Sayfa
+Açılış → Bilgilendirme ve onay → Kayıt → Sağlık profili → Bildirim izni → Ana Sayfa
 ```
 
 1. **Açılış ekranı (01):** Logo ve "Sağlığın Her Zaman Yanında" sloganı görünür.
@@ -20,7 +20,13 @@ Açılış → Bilgilendirme ve onay → Profil oluşturma → Bildirim izni →
    - Uygulama **teşhis koymaz ve tedavi önermez.**
    - **Sağlık verileri yalnızca bu telefonda saklanır**, hiçbir sunucuya gönderilmez.
    - KVKK kapsamında özel nitelikli verinin işlenmesine açık onay alınır. Onay verilmeden devam edilmez.
-3. **Profil oluşturma (02):** Hesap ya da e-posta yok.
+3. **Kayıt (02):** ✅ *karar (16 Aralık): hesap var ve yalnızca telefonda durur.*
+   - Kullanıcı e-posta veya telefon numarası ile bir şifre belirler.
+   - *Perde arkası:* Bilgiler şifreli veritabanına yazılır, hiçbir yere gönderilmez. Şifrenin kendisi değil,
+     geri çevrilemeyen özeti saklanır. Doğrulama e-postası veya SMS'i gönderilmez.
+   - Sunucu olmadığı için başka telefondan giriş ve e-postayla şifre sıfırlama yoktur; ekranda açıkça yazılır.
+   - *Öneri, onay bekliyor:* Şifre unutulursa kullanmak için kayıtta bir kez **kurtarma kodu** gösterilir.
+   - **Sağlık profili:** Kayıttan hemen sonra doldurulur.
    - ✅ *karar:* **Sağlık açısından önemli alanlar zorunlu**, diğerleri isteğe bağlı (bkz. bölüm 6).
    - **Uygulama kilidi** (PIN veya parmak izi): ✅ *karar: isteğe bağlı.* Burada önerilir, sonradan Ayarlar'dan açılıp kapatılabilir.
 4. **Bildirim izni:** İlaç, kontrol ve randevu hatırlatmaları için istenir. Reddedilirse uygulama
@@ -32,6 +38,7 @@ Açılış → Bilgilendirme ve onay → Profil oluşturma → Bildirim izni →
 
 ## 2. Sonraki açılışlar
 
+Kullanıcı çıkış yapmadıysa oturum açık kalır; çıkış yaptıysa **Giriş (02)** ekranında şifresini yazar.
 Kilit açıksa PIN veya parmak izi istenir, ardından **Ana Sayfa** açılır. **İnternet gerekmez.**
 
 ## 3. Ana Sayfa (03) ve gezinme
@@ -101,6 +108,7 @@ Kilit açıksa PIN veya parmak izi istenir, ardından **Ana Sayfa** açılır. *
 
 ### 4.6 👤 Profil ve Ayarlar
 - Profil bilgilerini düzenleme
+- Çıkış yap, şifre değiştir
 - Uygulama kilidi aç/kapat
 - Varsayılan erteleme süresi
 - **Doktora sağlık özeti PDF'i:** telefonda üretilir, kullanıcı kendisi paylaşır
@@ -142,7 +150,8 @@ hesabı için kullanılmaz.** Yanlış bilgi girilmesini önlemek için her zoru
 ## 7. Tam kapsam gereksinimi (13 Aralık 2026)
 
 > **Karar:** Şifacı AI, TİTCK listesindeki **tüm ilaçlar ve tüm KÜB/KT belgeleri** üzerinde sorunsuz
-> çalışmalıdır. Bugün yalnızca 220 ilaç hazır; aktarım yer yetersizliği nedeniyle tamamlanamadı.
+> çalışmalıdır. Aktarım RAM yetersizliğinden yarım kalmıştı; sorun 16 Aralık'ta çözüldü ve
+> kalan belgelerin işlenmesi başladı.
 
 **Bilinen rakamlar (13 Aralık ölçümü):**
 | | Değer |

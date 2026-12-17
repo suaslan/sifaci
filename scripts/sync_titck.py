@@ -54,6 +54,7 @@ from src.database import (
 )
 from src.medicine_names import normalize_medicine_name
 from src.medicine_resolution import resolve_canonical_medicine
+from src.keep_awake import keep_system_awake
 from src.titck_pipeline import run_document_pipeline
 
 
@@ -702,12 +703,14 @@ def main() -> None:
     selected_mode = "bootstrap" if args.bootstrap else "update" if args.update else "resume"
     if args.min_free_gb < 0.25:
         parser.error("--min-free-gb en az 0.25 olmalıdır")
-    synchronize(
-        selected_mode,
-        limit=args.limit,
-        medicine=args.medicine,
-        min_free_gb=args.min_free_gb,
-    )
+    # Uzun aktarım sürerken bilgisayar kendiliğinden uykuya geçmesin.
+    with keep_system_awake():
+        synchronize(
+            selected_mode,
+            limit=args.limit,
+            medicine=args.medicine,
+            min_free_gb=args.min_free_gb,
+        )
 
 
 if __name__ == "__main__":

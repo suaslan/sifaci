@@ -31,6 +31,9 @@ from config import (
     DOWNLOAD_WORKERS,
     EMBED_QUEUE_MAX,
     EMBEDDING_BATCH_SIZE,
+    EMBEDDING_MEMORY_RETRIES,
+    EMBEDDING_MEMORY_WAIT_SECONDS,
+    EMBEDDING_MIN_FREE_MEMORY_GB,
     EMBEDDING_MODEL_NAME,
     MAX_RETRIES,
     OCR_DPI,
@@ -54,10 +57,19 @@ from src.database import (
 from src.embeddings import close_embedding_model, generate_embeddings, load_embedding_model
 from src.leaflet_parser import create_document_chunks, parse_leaflet_sections
 from src.medicine_names import normalize_medicine_name
+from src.memory_guard import MemoryPressureError, is_memory_error, wait_for_memory
 
 
 _SENTINEL = object()
 _RETRYABLE_HTTP_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+# Geçici ağ sorunları. ChunkedEncodingError: indirme yarıda koptu (17.12.2026'da
+# bilgisayar uykudan uyanınca bu hata bütün hattı durdurmuştu).
+_TRANSIENT_NETWORK_ERRORS = (
+    requests.ConnectionError,
+    requests.Timeout,
+    requests.exceptions.ChunkedEncodingError,
+    requests.exceptions.ContentDecodingError,
+)
 
 
 class PipelineError(RuntimeError):
@@ -164,7 +176,7 @@ class PipelineMetrics:
 
 
 def _is_retryable_download_error(error: BaseException) -> bool:
-    if isinstance(error, (requests.ConnectionError, requests.Timeout)):
+    if isinstance(error, _TRANSIENT_NETWORK_ERRORS):
         return True
     if not isinstance(error, requests.HTTPError):
         return False
@@ -235,7 +247,7 @@ class PersistentPdfDownloader:
             content = retryer(download_once)
         except PipelineError:
             raise
-        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as error:
+        except (*_TRANSIENT_NETWORK_ERRORS, requests.HTTPError) as error:
             raise PipelineError(
                 f"{url}: {error}",
                 retryable=True,
@@ -265,6 +277,7 @@ def run_document_pipeline(
     database_queue: queue.Queue[dict[str, Any] | object] = queue.Queue(DB_WRITE_QUEUE_MAX)
     fatal_errors: queue.Queue[BaseException] = queue.Queue()
     stop_event = threading.Event()
+    memory_paused = threading.Event()
     metrics = PipelineMetrics()
 
     writer = threading.Thread(
@@ -285,6 +298,7 @@ def run_document_pipeline(
             embedding_function,
             show_progress,
             embedding_function is generate_embeddings,
+            memory_paused,
         ),
     )
     writer.start()
@@ -331,6 +345,9 @@ def run_document_pipeline(
             database_path=database_path,
         ):
             _raise_fatal(fatal_errors)
+            if stop_event.is_set():
+                # Hat duraklatıldıysa kalan binlerce satırı boşuna gezme.
+                break
             if _free_gb(database_path) < min_free_gb:
                 safely_paused = True
                 stop_event.set()
@@ -362,7 +379,7 @@ def run_document_pipeline(
 
     _raise_fatal(fatal_errors)
     result = metrics.snapshot()
-    result["safely_paused"] = safely_paused
+    result["safely_paused"] = safely_paused or memory_paused.is_set()
     result["elapsed_seconds"] = time.perf_counter() - metrics.started_at
     return result
 
@@ -425,6 +442,15 @@ def _download_worker(
                         download_seconds=time.perf_counter() - started,
                     )
                     database_queue.put(_failure_event(task, "download", error))
+                except (requests.RequestException, OSError) as error:
+                    # Beklenmedik bir ağ veya dosya hatası yalnızca bu belgeyi
+                    # etkiler; belge sonraki --resume'da yeniden denenir.
+                    failure = PipelineError(f"{task.document_url}: {error}", retryable=True)
+                    metrics.add(
+                        failed_retryable=1,
+                        download_seconds=time.perf_counter() - started,
+                    )
+                    database_queue.put(_failure_event(task, "download", failure))
             except BaseException as error:
                 fatal_errors.put(error)
                 stop_event.set()
@@ -521,7 +547,15 @@ def _embedding_worker(
     embedding_function: Callable[[Sequence[str]], list[list[float]]],
     show_progress: bool,
     manage_embedding_model: bool,
+    memory_paused: threading.Event,
 ) -> None:
+    """Belgeleri sırayla vektöre çevirir ve her belgeyi biter bitmez kaydeder.
+
+    Eskiden 32 parça birikene kadar birkaç belge birlikte işleniyordu. Ölçümde
+    gruplamanın hız kazandırmadığı görüldü; üstelik bir hata gruptaki bütün
+    belgeleri düşürüyordu. Tek tek işleyince hata yalnızca kendi belgesini etkiler.
+    """
+
     if manage_embedding_model:
         try:
             load_embedding_model()
@@ -530,8 +564,6 @@ def _embedding_worker(
             stop_event.set()
             return
 
-    pending: list[ParsedDocument] = []
-    pending_chunks = 0
     progress = tqdm(
         desc="Embedding",
         unit="chunk",
@@ -543,15 +575,6 @@ def _embedding_worker(
         item = input_queue.get()
         try:
             if item is _SENTINEL:
-                if pending and not stop_event.is_set():
-                    _flush_embedding_batch(
-                        pending,
-                        database_queue,
-                        metrics,
-                        database_path,
-                        embedding_function,
-                        progress,
-                    )
                 progress.close()
                 if manage_embedding_model:
                     close_embedding_model()
@@ -560,30 +583,27 @@ def _embedding_worker(
                 continue
             document = item
             assert isinstance(document, ParsedDocument)
-            pending.append(document)
-            pending_chunks += len(document.chunks)
-            if pending_chunks >= EMBEDDING_BATCH_SIZE:
-                _flush_embedding_batch(
-                    pending,
-                    database_queue,
-                    metrics,
-                    database_path,
-                    embedding_function,
-                    progress,
-                )
-                pending = []
-                pending_chunks = 0
+            _embed_document(
+                document,
+                database_queue,
+                metrics,
+                database_path,
+                embedding_function,
+                progress,
+                stop_event,
+                manage_embedding_model,
+            )
+        except MemoryPressureError as error:
+            # Belgeyi "başarısız" saymıyoruz: ayrıştırılmış metni kayıtlı ve
+            # durumu PENDING. Sonraki --resume tam buradan devam eder.
+            print(f"\n{error}", flush=True)
+            memory_paused.set()
+            stop_event.set()
         except BaseException as error:
             if isinstance(item, ParsedDocument):
                 failure = PipelineError(str(error), retryable=True)
-                failed_documents = pending or [item]
-                for failed_document in failed_documents:
-                    database_queue.put(
-                        _failure_event(failed_document.task, "embedding", failure)
-                    )
-                metrics.add(failed_retryable=len(failed_documents))
-                pending = []
-                pending_chunks = 0
+                database_queue.put(_failure_event(item.task, "embedding", failure))
+                metrics.add(failed_retryable=1)
             else:
                 fatal_errors.put(error)
                 stop_event.set()
@@ -591,16 +611,18 @@ def _embedding_worker(
             input_queue.task_done()
 
 
-def _flush_embedding_batch(
-    documents: list[ParsedDocument],
+def _embed_document(
+    document: ParsedDocument,
     database_queue: queue.Queue[dict[str, Any] | object],
     metrics: PipelineMetrics,
     database_path: str | Path,
     embedding_function: Callable[[Sequence[str]], list[list[float]]],
     progress: tqdm[Any],
+    stop_event: threading.Event,
+    manage_embedding_model: bool,
 ) -> None:
     started = time.perf_counter()
-    all_chunks = [chunk for document in documents for chunk in document.chunks]
+    all_chunks = document.chunks
     hashes = [str(chunk["chunk_hash"]) for chunk in all_chunks]
     cached = get_embeddings_by_hashes(
         hashes,
@@ -620,8 +642,11 @@ def _flush_embedding_batch(
     missing_items = list(missing_by_hash.items())
     for offset in range(0, len(missing_items), EMBEDDING_BATCH_SIZE):
         batch = missing_items[offset : offset + EMBEDDING_BATCH_SIZE]
-        vectors = _generate_adaptive_embeddings(
-            [chunk["chunk_text"] for _, chunk in batch], embedding_function
+        vectors = _embed_with_memory_recovery(
+            [chunk["chunk_text"] for _, chunk in batch],
+            embedding_function,
+            stop_event,
+            manage_embedding_model,
         )
         generated.update(
             (chunk_hash, vector)
@@ -633,23 +658,54 @@ def _flush_embedding_batch(
             chunk["embedding"] = generated[chunk_hash]
             chunk["embedding_model"] = EMBEDDING_MODEL_NAME
 
-    for document in documents:
-        database_queue.put(
-            {
-                "kind": "chunks_done",
-                "document_id": document.task.document_id,
-                "medicine_id": document.task.medicine_id,
-                "chunks": document.chunks,
-            }
-        )
+    database_queue.put(
+        {
+            "kind": "chunks_done",
+            "document_id": document.task.document_id,
+            "medicine_id": document.task.medicine_id,
+            "chunks": document.chunks,
+        }
+    )
     metrics.add(
-        embedded_documents=len(documents),
+        embedded_documents=1,
         chunks=len(all_chunks),
         embedded_chunks=len(missing_by_hash),
         reused_embeddings=len(all_chunks) - len(missing_by_hash),
         embedding_seconds=time.perf_counter() - started,
     )
     progress.update(len(all_chunks))
+
+
+def _embed_with_memory_recovery(
+    texts: Sequence[str],
+    embedding_function: Callable[[Sequence[str]], list[list[float]]],
+    stop_event: threading.Event,
+    manage_embedding_model: bool,
+) -> list[list[float]]:
+    """Bellek yetmezse bekleyip modeli tazeleyerek yeniden dener."""
+
+    last_error: BaseException | None = None
+    for _ in range(EMBEDDING_MEMORY_RETRIES):
+        # Yalnızca gerçek model bellek ister; testlerdeki sahte işlevi bekletme.
+        if manage_embedding_model and not wait_for_memory(
+            EMBEDDING_MIN_FREE_MEMORY_GB,
+            timeout_seconds=EMBEDDING_MEMORY_WAIT_SECONDS,
+            stop_event=stop_event,
+        ):
+            break
+        try:
+            return _generate_adaptive_embeddings(texts, embedding_function)
+        except Exception as error:
+            if not is_memory_error(error):
+                raise
+            last_error = error
+            if manage_embedding_model:
+                # Model bellekten çıkar; sonraki çağrı onu kendiliğinden yükler.
+                close_embedding_model()
+    raise MemoryPressureError(
+        "Yeterli bellek açılmadığı için embedding güvenle duraklatıldı; "
+        "tamamlanan belgeler kaydedildi."
+    ) from last_error
 
 
 def _generate_adaptive_embeddings(
@@ -660,8 +716,10 @@ def _generate_adaptive_embeddings(
 
     try:
         return embedding_function(texts)
-    except Exception:
-        if len(texts) <= 1:
+    except Exception as error:
+        # Bellek hatasında bölmek işe yaramaz: model metinleri zaten tek tek
+        # işliyor. Kararı _embed_with_memory_recovery versin.
+        if len(texts) <= 1 or is_memory_error(error):
             raise
         midpoint = len(texts) // 2
         return _generate_adaptive_embeddings(texts[:midpoint], embedding_function) + (
