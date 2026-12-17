@@ -9,19 +9,19 @@
 >
 > **Kim yapar?** 🔧 Claude · 📱 Sen (Claude öğretir ve inceler) · ✋ Yalnızca sen
 
-Son güncelleme: 16 Aralık 2026
+Son güncelleme: 17 Aralık 2026
 
 ---
 
 ## 1. Şu an
 
-**Sıradaki iş:** 🔧 **1.2 Hesap: kayıt, giriş, çıkış**
+**Sıradaki iş:** 🔧 **1.4 Sağlık profili**
 
 **Arka planda süren iş:** Kalan ilaç belgelerinin işlenmesi (0.8). Tahmini 6–10 gün.
 
 **Senden beklenenler ✋**
-- [ ] Önce PR #8'i, sonra kişisel veri tabanı PR'ını birleştir
-- [ ] Belgeler işlenirken bilgisayarı uyku moduna alma, VS Code'u açık bırak
+- [ ] Önce PR #8'i, sonra PR #9'u birleştir; PR #10'u birleştirmeden kapat (eski kopya)
+- [ ] Belgeler işlenirken bilgisayarı açık ve fişe takılı bırak (işlem sürerken uyku kendiliğinden engelleniyor)
 - [ ] Danışmana sor: kullanıcı testleri ve anket için etik kurul onayı gerekiyor mu? (3.8'den önce)
 
 ---
@@ -36,7 +36,8 @@ Son güncelleme: 16 Aralık 2026
 ### Hazırlık
 - [x] 0.4 GitHub deposu, otomatik testler, testlerin gerçek veriden ayrılması
 - [x] 0.5 Motor rehberi ([docs/ilac_motoru.md](docs/ilac_motoru.md)) ve uygulama akışı ([docs/uygulama_akisi.md](docs/uygulama_akisi.md))
-- [x] 0.6 İşlemeyi durduran bellek hatasının çözümü; ekran kartıyla yaklaşık 3 kat hız
+- [x] 0.6 İşlemeyi durduran bellek hatasının çözümü; ekran kartıyla yaklaşık 3 kat hız;
+      bağlantı kopması ve uyku artık işlemi durdurmuyor
 
 ### Verilen kararlar
 - [x] 0.7 Kişisel veri ve hesap yalnızca telefonda · Giriş/Kayıt ekranı var · KVKK onay ekranı var ·
@@ -58,8 +59,8 @@ Son güncelleme: 16 Aralık 2026
 
 **Backend 🔧** (TypeScript ile telefonda çalışır; veri telefondaki SQLite'ta durur)
 - [x] 1.1 Kişisel veri tabanı: kapsam belgesi bölüm 7 ve 11'deki tablolar, sürüm geçişleri
-- [ ] 1.2 Hesap: kayıt, giriş, çıkış, şifre değiştirme, tüm verilerimi sil
-- [ ] 1.3 Şifre unutulursa kurtarma kodu
+- [x] 1.2 Hesap: kayıt, giriş, çıkış, şifre değiştirme, tüm verilerimi sil
+- [x] 1.3 Şifre unutulursa kurtarma kodu
 - [ ] 1.4 Sağlık profili: zorunlu ve isteğe bağlı alanlar
 - [ ] 1.5 İlaçlarım: ekleme, doz, sıklık, saatler, aktif/geçmiş
 - [ ] 1.6 Stok: alınınca düşme, bitiş tahmini, bitişe 3 gün kala uyarı

@@ -489,3 +489,51 @@ npm test
 - **Yabancı anahtar:** Bir kaydın sahibini gösteren bağ. Hesap silinince ona bağlı kayıtlar da silinir.
 
 **Sonraki adım:** 1.2 Hesap.
+
+---
+
+## 2026-12-17 — Aktarımın sağlamlaştırılması
+
+**Ne oldu:** Aktarım dün gece 35 dakika sonra bilgisayar uykuya geçince durdu. Sabah uyanınca bir PDF
+indirmesi yarıda koptu ve bu tek hata bütün hattı durdurdu.
+
+**Ne yaptım:**
+- Yarıda kopan indirme artık yeniden deneniyor. Beklenmedik bir indirme hatası yalnızca o belgeyi etkiliyor.
+- Aktarım sürerken Windows'un uykuya geçmesi engelleniyor. Güç ayarların değişmiyor; işlem bitince engel kalkıyor.
+
+**Dosyalar:** `src/titck_pipeline.py`, `src/keep_awake.py` (yeni), `scripts/sync_titck.py`, `tests/test_titck_pipeline.py`
+
+**Doğrulama:** 163 Python testi geçti.
+
+---
+
+## 2026-12-17 — Adım 1.2 ve 1.3: Hesap ve kurtarma kodu
+
+**Ne yaptım:** Kayıt, giriş, çıkış, şifre değiştirme, kurtarma koduyla şifre yenileme ve "tüm verilerimi sil"
+işlemlerini yazdım. Hocaya gösterim için bir tanıtım betiği ve ilerleme özeti hazırladım.
+
+**Neden böyle:**
+- Şifre ve kurtarma kodu scrypt ile özetleniyor. Veritabanını ele geçiren biri şifreyi okuyamaz.
+- "Hesap yok" ile "şifre yanlış" aynı hatayı veriyor; böylece kimin hesap açtığı deneyerek öğrenilemez.
+- Şifre ve kurtarma kodu denemeleri aynı sayaca bağlı. Kodla şifre sınırı atlatılamaz.
+
+**Dosyalar:**
+- `mobile/src/auth/accounts.ts`: hesap işlemleri. Okumaya buradan başla
+- `mobile/src/auth/secret_hash.ts`, `recovery_code.ts`, `identifier.ts`: yardımcılar
+- `mobile/tests/accounts.test.ts`: 11 test (mobilde toplam 17)
+- `mobile/scripts/demo_hesap.ts`: tanıtım
+- `docs/ilerleme_backend.md`: hocaya gösterilecek özet
+
+**Nasıl denersin:**
+```powershell
+cd D:\SifaciAI\mobile
+npm install
+npm test
+npm run demo
+```
+
+**Öğrenme notu:**
+- **Hash (özet):** Şifreden üretilen, geri çevrilemeyen parmak izi.
+- **Tuz (salt):** Her özete eklenen rastgele değer. Aynı şifreyi kullanan iki kişinin özetleri farklı olur.
+
+**Sonraki adım:** 1.4 Sağlık profili.
