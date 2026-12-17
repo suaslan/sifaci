@@ -1,0 +1,140 @@
+/**
+ * Tanıtım: telefondaki hesap sisteminin baştan sona çalışması.
+ *
+ * Ekranlar henüz yazılmadığı için backend'i bu betikle gösteriyoruz. Telefonda
+ * çalışacak kodun aynısı, bilgisayarda geçici bir veritabanı üzerinde çalışır.
+ * Bütün veriler uydurmadır. Çalıştırmak için: npm run demo
+ */
+
+import { randomBytes } from "node:crypto";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { AccountService, AuthError } from "../src/auth/accounts.ts";
+import { prepareDatabase } from "../src/data/migrate.ts";
+import { ProfileService, ProfileValidationError, ageOn } from "../src/profile/profile.ts";
+import { openNodeDatabase } from "../tests/node_database.ts";
+
+const folder = mkdtempSync(join(tmpdir(), "sifaci-demo-"));
+const db = openNodeDatabase(join(folder, "kisisel.db"));
+// Kilit süresini beklemeden göstermek için saati elle ilerletebiliyoruz.
+const clock = { time: Date.now() };
+const accounts = new AccountService({
+  db,
+  randomBytes: (n) => new Uint8Array(randomBytes(n)),
+  now: () => new Date(clock.time),
+});
+
+let step = 0;
+const title = (text: string) => console.log(`\n${++step}. ${text}`);
+const show = (label: string, value: unknown) => console.log(`   ${label}: ${String(value)}`);
+
+async function tryIt(work: () => Promise<unknown>): Promise<void> {
+  try {
+    await work();
+    show("Sonuç", "başarılı");
+  } catch (error) {
+    if (!(error instanceof AuthError)) throw error;
+    show("Reddedildi", error.code + (error.retryAt ? ` (bekleme: ${error.retryAt})` : ""));
+  }
+}
+
+try {
+  title("Veritabanı hazırlanıyor");
+  show("Sürüm", await prepareDatabase(db));
+  const tables = await db.all<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
+  );
+  show("Tablolar", tables.map((table) => table.name).join(", "));
+
+  title("KVKK onayı verilmeden kayıt denemesi");
+  await tryIt(() =>
+    accounts.signUp({ identifier: "ayse@ornek.com", password: "Guvenli-Sifre-1", consentVersion: null }),
+  );
+
+  title("Onaylı kayıt");
+  const { account, recoveryCode } = await accounts.signUp({
+    identifier: "Ayse@Ornek.com",
+    password: "Guvenli-Sifre-1",
+    consentVersion: "kvkk-v1",
+  });
+  show("Hesap", `${account.identifier} (#${account.userId})`);
+  show("Kurtarma kodu (yalnızca bir kez gösterilir)", recoveryCode);
+
+  title("Sağlık profili");
+  const profiles = new ProfileService({ db, now: () => new Date(clock.time) });
+  show("Profil ekranı açılmalı mı", await profiles.needsProfile(account.userId));
+  try {
+    await profiles.saveProfile(account.userId, {
+      birthDateStatus: "known",
+      birthDate: "2031-01-01",
+      allergyStatus: "",
+    });
+  } catch (error) {
+    if (!(error instanceof ProfileValidationError)) throw error;
+    show("Eksik/hatalı alanlar", error.issues.map((i) => `${i.field}=${i.code}`).join(", "));
+  }
+  const profile = await profiles.saveProfile(account.userId, {
+    birthDateStatus: "known",
+    birthDate: "1990-05-17",
+    allergyStatus: "has",
+    pregnancyStatus: "declined",
+    kidneyDisease: "no",
+    liverDisease: "unknown",
+    bloodType: "o+",
+  });
+  show("Kaydedildi; yaş", ageOn(profile.birthDate, new Date(clock.time)));
+  show("Gebelik", `${profile.pregnancyStatus} (belirtmek istemiyorum)`);
+  show("Karaciğer", `${profile.liverDisease} (bilmiyorum)`);
+  show("Kan grubu (o+ yazıldı)", profile.bloodType);
+
+  title("Veritabanında ne saklanıyor?");
+  const row = await db.get<{ password_hash: string }>("SELECT password_hash FROM users");
+  show("Şifre yerine özeti", `${row!.password_hash.slice(0, 60)}...`);
+
+  title("Çıkış ve yanlış şifreyle giriş");
+  await accounts.signOut();
+  await tryIt(() => accounts.signIn("ayse@ornek.com", "yanlis-sifre"));
+  await tryIt(() => accounts.signIn("baska@ornek.com", "yanlis-sifre"));
+  show("Not", "İki hata aynı: kimin hesap açtığı deneyerek öğrenilemez");
+
+  title("Art arda yanlış denemelerde kilit");
+  for (let i = 0; i < 4; i += 1) {
+    await tryIt(() => accounts.signIn("ayse@ornek.com", "yanlis-sifre"));
+  }
+
+  title("Şifremi unuttum: kurtarma koduyla yeni şifre (kilit dolmadan)");
+  await tryIt(() =>
+    accounts.resetPasswordWithRecoveryCode("ayse@ornek.com", recoveryCode, "Yeni-Sifre-2"),
+  );
+  show("Not", "Kod da aynı deneme sınırına bağlı; kilitliyken o da beklemeli");
+  clock.time += 31_000;
+  console.log("   (31 saniye sonra)");
+  const reset = await accounts.resetPasswordWithRecoveryCode(
+    "ayse@ornek.com",
+    recoveryCode.toLowerCase(),
+    "Yeni-Sifre-2",
+  );
+  show("Yeni şifreyle oturum açıldı", reset.account.identifier);
+  show("Eski kod geçersiz; yeni kurtarma kodu", reset.recoveryCode);
+  await tryIt(() =>
+    accounts.resetPasswordWithRecoveryCode("ayse@ornek.com", recoveryCode, "Baska-Sifre-3"),
+  );
+  show("Not", "Kullanılmış kod ikinci kez kabul edilmedi");
+
+  title("Hesabın ve bütün sağlık kayıtlarının silinmesi");
+  await db.run(
+    "INSERT INTO allergies (user_id, allergen, created_at) VALUES (?, 'penisilin', ?)",
+    [account.userId, new Date().toISOString()],
+  );
+  show("Silmeden önce alerji kaydı", (await db.all("SELECT * FROM allergies")).length);
+  await accounts.deleteAccount(account.userId, "Yeni-Sifre-2");
+  show("Silindikten sonra alerji kaydı", (await db.all("SELECT * FROM allergies")).length);
+  show("Kalan hesap", (await db.all("SELECT * FROM users")).length);
+
+  console.log("\nHesap kodunda ağa bağlanan hiçbir çağrı yok; her şey bu bilgisayardaki dosyada oldu.");
+} finally {
+  db.close();
+  rmSync(folder, { recursive: true, force: true });
+}

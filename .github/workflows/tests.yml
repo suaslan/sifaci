@@ -40,3 +40,28 @@ jobs:
           python -m pytest -q
           -o cache_dir=${{ runner.temp }}/pytest-cache
           --basetemp=${{ runner.temp }}/pytest-tmp
+
+  mobile:
+    name: Mobil testleri (telefon backend'i)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 24 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Tipleri denetle
+        run: npm run typecheck
+
+      - name: Testleri çalıştır
+        run: npm test

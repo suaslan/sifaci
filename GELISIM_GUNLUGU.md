@@ -457,3 +457,106 @@ kapsam belgesi karşılaştırması ve 2209-A teknoloji listesi.
 **Dosyalar:** `YAPILACAKLAR.md` (yeni), `YOL_HARITASI.md` (eksik tablolar, etkileşim uyarısı, semptom analizi)
 
 **Sonraki adım:** 1.1 Kişisel veri tabanı.
+
+---
+
+## 2026-12-16 — Adım 1.1: Kişisel veri tabanı
+
+**Ne yaptım:** Telefondaki kişisel veri tabanının tablolarını ve güncelleme sistemini yazdım.
+
+**Neden:** Hesap, ilaçlar, hatırlatıcılar ve raporlar bu tabloların üstüne kurulacak.
+
+**Dosyalar:**
+- `mobile/src/data/schema.ts`: bütün tablolar ve kuralları. Okumaya buradan başla
+- `mobile/src/data/migrate.ts`: veritabanını açılışta hazırlar, sürümünü yükseltir
+- `mobile/src/data/database.ts`: kodun veritabanıyla konuşma sözleşmesi
+- `mobile/tests/`: 6 test
+- `.github/workflows/tests.yml`: mobil testler her PR'da çalışır
+
+**Nasıl denersin:**
+```powershell
+cd mobile
+npm install
+npm test
+```
+
+**Kararlar:** Şifre unutulursa kurtarma kodu kullanılacak. Zorunlu profil alanları onaylandı.
+
+**Henüz yok:** Veritabanı telefonda denenmedi ve şifreleme eklenmedi (adım 1.25).
+
+**Öğrenme notu:**
+- **Göç (migration):** Uygulama güncellenince tabloları, içindeki veriyi koruyarak yeni hâline getiren adım.
+- **Yabancı anahtar:** Bir kaydın sahibini gösteren bağ. Hesap silinince ona bağlı kayıtlar da silinir.
+
+**Sonraki adım:** 1.2 Hesap.
+
+---
+
+## 2026-12-17 — Aktarımın sağlamlaştırılması
+
+**Ne oldu:** Aktarım dün gece 35 dakika sonra bilgisayar uykuya geçince durdu. Sabah uyanınca bir PDF
+indirmesi yarıda koptu ve bu tek hata bütün hattı durdurdu.
+
+**Ne yaptım:**
+- Yarıda kopan indirme artık yeniden deneniyor. Beklenmedik bir indirme hatası yalnızca o belgeyi etkiliyor.
+- Aktarım sürerken Windows'un uykuya geçmesi engelleniyor. Güç ayarların değişmiyor; işlem bitince engel kalkıyor.
+
+**Dosyalar:** `src/titck_pipeline.py`, `src/keep_awake.py` (yeni), `scripts/sync_titck.py`, `tests/test_titck_pipeline.py`
+
+**Doğrulama:** 163 Python testi geçti.
+
+---
+
+## 2026-12-17 — Adım 1.2 ve 1.3: Hesap ve kurtarma kodu
+
+**Ne yaptım:** Kayıt, giriş, çıkış, şifre değiştirme, kurtarma koduyla şifre yenileme ve "tüm verilerimi sil"
+işlemlerini yazdım. Hocaya gösterim için bir tanıtım betiği ve ilerleme özeti hazırladım.
+
+**Neden böyle:**
+- Şifre ve kurtarma kodu scrypt ile özetleniyor. Veritabanını ele geçiren biri şifreyi okuyamaz.
+- "Hesap yok" ile "şifre yanlış" aynı hatayı veriyor; böylece kimin hesap açtığı deneyerek öğrenilemez.
+- Şifre ve kurtarma kodu denemeleri aynı sayaca bağlı. Kodla şifre sınırı atlatılamaz.
+
+**Dosyalar:**
+- `mobile/src/auth/accounts.ts`: hesap işlemleri. Okumaya buradan başla
+- `mobile/src/auth/secret_hash.ts`, `recovery_code.ts`, `identifier.ts`: yardımcılar
+- `mobile/tests/accounts.test.ts`: 11 test (mobilde toplam 17)
+- `mobile/scripts/demo_hesap.ts`: tanıtım
+- `docs/ilerleme_backend.md`: hocaya gösterilecek özet
+
+**Nasıl denersin:**
+```powershell
+cd D:\SifaciAI\mobile
+npm install
+npm test
+npm run demo
+```
+
+**Öğrenme notu:**
+- **Hash (özet):** Şifreden üretilen, geri çevrilemeyen parmak izi.
+- **Tuz (salt):** Her özete eklenen rastgele değer. Aynı şifreyi kullanan iki kişinin özetleri farklı olur.
+
+**Sonraki adım:** 1.4 Sağlık profili.
+
+---
+
+## 2026-12-17 — Adım 1.4: Sağlık profili
+
+**Ne yaptım:** Profilin denetimini, kaydını ve güncellenmesini yazdım. Yaş hesabını ekledim ve profili tanıtıma koydum.
+
+**Neden böyle:**
+- Zorunlu alanların hepsinde "Bilmiyorum" ve "Belirtmek istemiyorum" var; kullanıcı yanlış bilgi girmeye zorlanmaz.
+- Eksik alanların hepsi tek seferde bildirilir; ekran her kutunun altında kendi hatasını gösterebilir.
+- Boy ve kilo, tarihçesi tutulabilsin diye profilde değil ölçümlerde saklanacak (adım 2.6).
+
+**Dosyalar:**
+- `mobile/src/profile/profile.ts`: profil. Okumaya buradan başla
+- `mobile/tests/profile.test.ts`: 10 test (mobilde toplam 27)
+- `mobile/scripts/demo_hesap.ts`: tanıtıma profil adımı eklendi
+
+**Nasıl denersin:** `mobile` klasöründe `npm test` ve `npm run demo`.
+
+**Öğrenme notu:** **Doğrulama (validation):** Kullanıcının girdiğini kaydetmeden önce denetlemek. Hatalı veri veritabanına
+hiç girmez; bizde hem kod hem veritabanı ayrı ayrı denetliyor.
+
+**Sonraki adım:** 1.5 İlaçlarım.

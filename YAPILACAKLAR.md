@@ -9,21 +9,19 @@
 >
 > **Kim yapar?** 🔧 Claude · 📱 Sen (Claude öğretir ve inceler) · ✋ Yalnızca sen
 
-Son güncelleme: 16 Aralık 2026
+Son güncelleme: 17 Aralık 2026
 
 ---
 
 ## 1. Şu an
 
-**Sıradaki iş:** 🔧 **1.1 Kişisel veri tabanı**
+**Sıradaki iş:** 🔧 **1.5 İlaçlarım**
 
 **Arka planda süren iş:** Kalan ilaç belgelerinin işlenmesi (0.8). Tahmini 6–10 gün.
 
 **Senden beklenenler ✋**
-- [ ] PR #8'i birleştir
-- [ ] Belgeler işlenirken bilgisayarı uyku moduna alma, VS Code'u açık bırak
-- [ ] Karar: Şifre unutulursa **kurtarma kodu** kullanılsın mı? (1.3'ten önce)
-- [ ] Karar: Zorunlu profil alanları yaş, alerji durumu, gebelik/emzirme, böbrek/karaciğer hastalığı olsun mu? (1.4'ten önce)
+- [ ] PR #9'u birleştir; PR #10'u birleştirmeden kapat (eski kopya)
+- [ ] Belgeler işlenirken bilgisayarı açık ve fişe takılı bırak (işlem sürerken uyku kendiliğinden engelleniyor)
 - [ ] Danışmana sor: kullanıcı testleri ve anket için etik kurul onayı gerekiyor mu? (3.8'den önce)
 
 ---
@@ -38,11 +36,14 @@ Son güncelleme: 16 Aralık 2026
 ### Hazırlık
 - [x] 0.4 GitHub deposu, otomatik testler, testlerin gerçek veriden ayrılması
 - [x] 0.5 Motor rehberi ([docs/ilac_motoru.md](docs/ilac_motoru.md)) ve uygulama akışı ([docs/uygulama_akisi.md](docs/uygulama_akisi.md))
-- [x] 0.6 İşlemeyi durduran bellek hatasının çözümü; ekran kartıyla yaklaşık 3 kat hız
+- [x] 0.6 İşlemeyi durduran bellek hatasının çözümü; ekran kartıyla yaklaşık 3 kat hız;
+      bağlantı kopması ve uyku artık işlemi durdurmuyor
 
 ### Verilen kararlar
 - [x] 0.7 Kişisel veri ve hesap yalnızca telefonda · Giriş/Kayıt ekranı var · KVKK onay ekranı var ·
-      uygulama kilidi isteğe bağlı · erteleme süresini kullanıcı seçer · yapay zekâ **tüm ilaçlara** cevap verir
+      uygulama kilidi isteğe bağlı · erteleme süresini kullanıcı seçer · yapay zekâ **tüm ilaçlara** cevap verir ·
+      şifre unutulursa **kurtarma kodu** · zorunlu profil alanları: yaş, alerji durumu, gebelik/emzirme,
+      böbrek/karaciğer hastalığı ("Bilmiyorum" ve "Belirtmek istemiyorum" seçenekleriyle)
 
 ---
 
@@ -57,10 +58,10 @@ Son güncelleme: 16 Aralık 2026
 ### AŞAMA 1 — Çalışan ilk sürüm
 
 **Backend 🔧** (TypeScript ile telefonda çalışır; veri telefondaki SQLite'ta durur)
-- [ ] 1.1 Kişisel veri tabanı: kapsam belgesi bölüm 7 ve 11'deki tablolar, sürüm geçişleri
-- [ ] 1.2 Hesap: kayıt, giriş, çıkış, şifre değiştirme, tüm verilerimi sil
-- [ ] 1.3 Şifre unutma yöntemi *(karar bekliyor)*
-- [ ] 1.4 Sağlık profili *(alan listesi karar bekliyor)*
+- [x] 1.1 Kişisel veri tabanı: kapsam belgesi bölüm 7 ve 11'deki tablolar, sürüm geçişleri
+- [x] 1.2 Hesap: kayıt, giriş, çıkış, şifre değiştirme, tüm verilerimi sil
+- [x] 1.3 Şifre unutulursa kurtarma kodu
+- [x] 1.4 Sağlık profili: zorunlu ve isteğe bağlı alanlar
 - [ ] 1.5 İlaçlarım: ekleme, doz, sıklık, saatler, aktif/geçmiş
 - [ ] 1.6 Stok: alınınca düşme, bitiş tahmini, bitişe 3 gün kala uyarı
 - [ ] 1.7 Doz planı ve hatırlatıcılar: alındı, gecikti, atlandı, ertelendi
@@ -145,7 +146,7 @@ internetsiz ilaç sorusu sorabildiğinde.
 | Soru-cevap | TİTCK KÜB/KT belgeleriyle RAG | 🟡 Bilgisayarda çalışıyor, belgeler işleniyor |
 | Arama | Vektör indeksi, anlamsal benzerlik | 🟡 Bilgisayarda çalışıyor |
 | Rapor okuma | PDF metin katmanı; yoksa OCR (Tesseract kaynak gösterilmiş) | 🟡 İlaç belgelerinde var, tahlil raporlarında yok |
-| Veri tabanı | SQLite, WAL modu, cihaz içinde | 🟡 İlaç verisinde var, kişisel veride yok |
+| Veri tabanı | SQLite, WAL modu, cihaz içinde | 🟡 İlaç verisinde var; kişisel veri tabanı bilgisayarda test edildi, telefonda denenmedi |
 | Servis | Python + FastAPI, yalnızca bilgisayardaki prototip ve testler | ✅ Var |
 | PostgreSQL | Yalnızca ileride çevrim içi sürüm olursa | ➖ Kullanılmıyor |
 | Grafik | Zaman serisi analizi | ⬜ Başlanmadı |
