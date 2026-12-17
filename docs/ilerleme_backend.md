@@ -67,12 +67,20 @@ Tasarım, 2209-A'daki gizlilik hedefini izler: **kişisel sağlık verisi telefo
 - Bırakılan ilaç silinmez, "Geçmiş" sekmesine taşınır. Bitiş tarihi geçen ilaç kendiliğinden geçmişe düşer.
 - Her kullanıcı yalnızca kendi ilaçlarını görebilir ve değiştirebilir.
 
+## 6. Stok ve bitiş uyarısı
+
+- İlaç alındıkça stok düşer, yeni kutu eklenince artar. Yanlışlıkla "alındı" denirse geri alınabilir.
+- Bitiş tarihi planı gün gün ileri sararak hesaplanır. Haftada iki gün veya 3 günde bir alınan
+  ilaçlarda "ortalama" yanlış gün gösterirdi; gün gün sayım her planda doğrudur.
+- Bitişe 3 gün veya daha az kalınca ana sayfa uyarısı oluşur (kapsam belgesindeki kural).
+- Stok girilmemişse uyarı verilmez: bilinmeyen bir şeyi "bitiyor" diye göstermek yanıltıcı olurdu.
+
 ## Doğrulama
 
 | Test grubu | Sonuç |
 |------------|-------|
 | İlaç motoru (Python) | 163 test geçti |
-| Telefon backend'i (TypeScript) | 41 test geçti |
+| Telefon backend'i (TypeScript) | 56 test geçti |
 | GitHub otomatik testleri | Her değişiklikte iki grup da çalışır |
 
 Testlerde yalnızca uydurma (sentetik) veri kullanılır.
@@ -89,10 +97,11 @@ Gösterim sırası:
 2. Onaylı kayıt ve kurtarma kodu
 3. Sağlık profili: eksik alanların bildirilmesi ve "bilmiyorum" seçenekleri
 4. İlaç ekleme, aktif ve geçmiş ilaçlar
-5. Veritabanında şifre yerine özetinin durduğu
-6. Yanlış denemelerde kilit
-7. Kurtarma koduyla şifre yenileme ve kodun ikinci kez geçmemesi
-8. Hesap silinince sağlık kayıtlarının da silinmesi
+5. Stok düşünce 3 gün kala uyarının çıkması, kutu eklenince kalkması
+6. Veritabanında şifre yerine özetinin durduğu
+7. Yanlış denemelerde kilit
+8. Kurtarma koduyla şifre yenileme ve kodun ikinci kez geçmemesi
+9. Hesap silinince sağlık kayıtlarının da silinmesi
 
 ## Henüz yapılmayanlar
 
@@ -102,9 +111,8 @@ Gösterim sırası:
 
 ## Sıradaki adımlar
 
-1. Stok ve bitiş tahmini
-2. Doz planı ve hatırlatıcılar
-3. Alerji kayıtları
-4. Ana sayfa verisi
+1. Doz planı ve hatırlatıcılar
+2. Alerji kayıtları
+3. Ana sayfa verisi
 
 Ayrıntılı iş listesi: [YAPILACAKLAR.md](../YAPILACAKLAR.md)
