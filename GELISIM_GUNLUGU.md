@@ -615,3 +615,41 @@ böylece her çalıştırmada aynı sonuç çıkar.
 Bu yüzden 0,1 + 0,2 sonucu 0,30000000000000004 çıkar. Para ve ilaç miktarı gibi yerlerde sonucu yuvarlamak gerekir.
 
 **Sonraki adım:** 1.7 Doz planı ve hatırlatıcılar.
+
+---
+
+## 2026-12-17 — Adım 1.7: Doz planı ve hatırlatıcılar
+
+**Ne yaptım:** İlaç planını tek tek doz kayıtlarına dönüştüren, "Alındı / Atla / Ertele / Geri al"
+işlemlerini yapan ve önümüzdeki hatırlatmaları listeleyen servisi yazdım. "Alındı" artık stoğu düşürüyor.
+
+**Neden böyle:**
+- Plan ("her gün 08:00") tek başına "dün sabahki doz alındı mı?" sorusunu cevaplayamaz. Her doz için bir
+  kayıt olunca ana sayfadaki "2/4 alındı", geç alınan dozlar ve doktor özeti aynı kayda dayanıyor.
+- Dozlar 7 gün ileriye hazırlanıyor. Uygulama birkaç gün açılmadıysa geçmiş 7 günün dozları da yazılıyor;
+  böylece kaçırılan dozlar "alınmadı" olarak görünüyor.
+- Planın değiştiği an ayrı bir sütunda tutuluyor (veritabanı sürüm 2). Öğlen eklenen ya da saati
+  değiştirilen ilaç, sabahki dozu "kaçırıldı" diye göstermiyor.
+- Plan değişince ya da ilaç bırakılınca yalnızca gelecekteki cevapsız dozlar siliniyor; geçmiş kayıtlara
+  dokunulmuyor.
+- "Alındı" ile stok düşmesi aynı işlemde (transaction). Biri olup öteki olmazsa sayılar tutmazdı. Bunun için
+  veritabanında iç içe işlem desteği (SAVEPOINT) eklendi.
+- Yarının dozu bugün işaretlenemiyor; 1 saate kadar erken işaretlemeye izin var.
+- Denetim kaydına yalnızca olay adı yazılıyor (`dose_taken` gibi); ilaç adı ve saat yazılmıyor.
+
+**Dosyalar:**
+- `mobile/src/medications/doses.ts`: doz planı ve hatırlatıcılar. Okumaya buradan başla
+- `mobile/src/data/schema.ts`: sürüm 2 göçü (`schedule_changed_at`)
+- `mobile/src/data/database.ts`, `mobile/tests/node_database.ts`: iç içe işlem
+- `mobile/scripts/demo_hesap.ts`: tanıtıma 7. adım eklendi
+- `mobile/tests/doses.test.ts`: 13 test (mobilde toplam 70)
+
+**Nasıl denersin:** `mobile` klasöründe `npm test` ve `npm run demo`.
+
+**Henüz yok:** Telefonun gerçek bildirimini kurmak (adım 1.22). Bu servis o katmana ne zaman neyin
+hatırlatılacağını veriyor.
+
+**Öğrenme notu:** **Göç (migration):** Yayınlanmış bir veritabanı tablosu değiştirilmez; listenin sonuna yeni
+bir sürüm eklenir. Telefon açılışta kaçırdığı sürümleri sırayla uygular, böylece eski kullanıcının verisi bozulmaz.
+
+**Sonraki adım:** 1.8 Alerji kayıtları.

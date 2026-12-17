@@ -215,9 +215,9 @@ export class MedicationService {
       const { lastInsertRowId } = await this.#db.run(
         `INSERT INTO user_medications (user_id, pack_medicine_id, name, active_ingredient,
            form, dose_unit, schedule_type, weekdays, interval_days, stock_amount,
-           start_date, end_date, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)`,
-        [userId, ...columnValues(clean), now, now],
+           start_date, end_date, status, created_at, updated_at, schedule_changed_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
+        [userId, ...columnValues(clean), now, now, now],
       );
       await this.#insertTimes(lastInsertRowId, clean.times);
       await this.#audit(userId, "add_medication", now);
@@ -228,7 +228,8 @@ export class MedicationService {
 
   /**
    * İlacı düzenler. Saat listesi bütünüyle yenilenir.
-   * Not: Geçmiş doz kayıtları korunur; gelecekteki plan adım 1.7'de yeniden üretilecek.
+   * Geçmiş doz kayıtları korunur; gelecekteki dozları `DoseService.syncDoses`
+   * yeni plana göre yeniden üretir (`schedule_changed_at` bu yüzden güncellenir).
    */
   async updateMedication(
     userId: number,
@@ -242,9 +243,10 @@ export class MedicationService {
       await this.#db.run(
         `UPDATE user_medications SET pack_medicine_id = ?, name = ?, active_ingredient = ?,
            form = ?, dose_unit = ?, schedule_type = ?, weekdays = ?, interval_days = ?,
-           stock_amount = ?, start_date = ?, end_date = ?, updated_at = ?
+           stock_amount = ?, start_date = ?, end_date = ?, updated_at = ?,
+           schedule_changed_at = ?
          WHERE user_medication_id = ?`,
-        [...columnValues(clean), now, medicationId],
+        [...columnValues(clean), now, now, medicationId],
       );
       await this.#db.run("DELETE FROM medication_times WHERE user_medication_id = ?", [
         medicationId,

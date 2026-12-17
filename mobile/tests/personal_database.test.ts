@@ -144,3 +144,27 @@ test("hesap silinince bütün kayıtları gider, diğer hesap kalır", async () 
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test("iç içe işlemde içteki hata yalnızca kendi değişikliğini geri alır", async () => {
+  const db = openNodeDatabase();
+  await prepareDatabase(db);
+  await addPerson(db, 1, "deneme");
+  await db.transaction(async () => {
+    await db.run("UPDATE user_medications SET stock_amount = 5");
+    await assert.rejects(
+      db.transaction(async () => {
+        await db.run("UPDATE user_medications SET stock_amount = 1");
+        throw new Error("iç hata");
+      }),
+    );
+  });
+  assert.equal((await db.get<{ stock_amount: number }>("SELECT stock_amount FROM user_medications"))?.stock_amount, 5);
+
+  await assert.rejects(
+    db.transaction(async () => {
+      await db.transaction(async () => db.run("UPDATE user_medications SET stock_amount = 9"));
+      throw new Error("dış hata");
+    }),
+  );
+  assert.equal((await db.get<{ stock_amount: number }>("SELECT stock_amount FROM user_medications"))?.stock_amount, 5);
+});

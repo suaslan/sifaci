@@ -15,12 +15,12 @@ Son güncelleme: 17 Aralık 2026
 
 ## 1. Şu an
 
-**Sıradaki iş:** 🔧 **1.7 Doz planı ve hatırlatıcılar**
+**Sıradaki iş:** 🔧 **1.8 Alerji kayıtları**
 
 **Arka planda süren iş:** Kalan ilaç belgelerinin işlenmesi (0.8). Tahmini 6–10 gün.
 
 **Senden beklenenler ✋**
-- [ ] Stok PR'ını birleştir ("Create a merge commit")
+- [ ] Hatırlatıcılar PR'ını birleştir ("Create a merge commit")
 - [ ] Belgeler işlenirken bilgisayarı açık ve fişe takılı bırak (işlem sürerken uyku kendiliğinden engelleniyor)
 - [ ] Danışmana sor: kullanıcı testleri ve anket için etik kurul onayı gerekiyor mu? (3.8'den önce)
 
@@ -64,7 +64,8 @@ Son güncelleme: 17 Aralık 2026
 - [x] 1.4 Sağlık profili: zorunlu ve isteğe bağlı alanlar
 - [x] 1.5 İlaçlarım: ekleme, doz, sıklık, saatler, aktif/geçmiş
 - [x] 1.6 Stok: alınınca düşme, bitiş tahmini, bitişe 3 gün kala uyarı
-- [ ] 1.7 Doz planı ve hatırlatıcılar: alındı, gecikti, atlandı, ertelendi
+- [x] 1.7 Doz planı ve hatırlatıcılar: alındı, gecikti, atlandı, ertelendi
+  (telefonun bildirimini kurmak 1.22'de)
 - [ ] 1.8 Alerji kayıtları
 - [ ] 1.9 Ana sayfa verisi: bugünkü ilaçlar, yaklaşan görevler, uyarılar
 

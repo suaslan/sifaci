@@ -45,6 +45,22 @@ export function isoWeekday(dateKey: string): number {
   return day === 0 ? 7 : day;
 }
 
+/** Yerel saatle "08:30". */
+export function localTimeOfDay(date: Date): string {
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/**
+ * Yerel gün + saatten gerçek an: ("2026-12-17", "08:00") → o anın Date'i.
+ * Veritabanına `.toISOString()` ile UTC olarak yazılır; telefonun saat dilimi
+ * değişse bile hatırlatma aynı ana kurulmuş olur.
+ */
+export function localInstant(dateKey: string, time: string): Date {
+  const [year, month, day] = dateKey.split("-").map(Number) as [number, number, number];
+  const [hour, minute] = time.split(":").map(Number) as [number, number];
+  return new Date(year, month - 1, day, hour, minute, 0, 0);
+}
+
 export function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
