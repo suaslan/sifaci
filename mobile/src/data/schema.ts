@@ -234,6 +234,19 @@ CREATE TABLE audit_log (
 CREATE INDEX idx_audit_log_user ON audit_log(user_id, occurred_at);
 `;
 
+/**
+ * Sürüm 2 (adım 1.7): ilacın planı (saatler, günler, tarihler) en son ne zaman
+ * değişti? Doz kayıtları bu andan sonrası için üretilir. Böylece öğlen eklenen
+ * ya da saati değiştirilen bir ilaç, sabahki dozu "kaçırıldı" diye göstermez.
+ * Stok değişince `updated_at` da değiştiği için ayrı bir sütun gerekti.
+ */
+const SCHEDULE_CHANGED_AT = `
+ALTER TABLE user_medications ADD COLUMN schedule_changed_at TEXT;
+UPDATE user_medications SET schedule_changed_at = created_at;
+CREATE INDEX idx_dose_events_status ON dose_events(status, planned_at);
+`;
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, description: "Kapsam belgesindeki başlangıç tabloları", sql: INITIAL_SCHEMA },
+  { version: 2, description: "Planın değiştiği an (hatırlatıcılar)", sql: SCHEDULE_CHANGED_AT },
 ];

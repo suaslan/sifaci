@@ -75,12 +75,23 @@ Tasarım, 2209-A'daki gizlilik hedefini izler: **kişisel sağlık verisi telefo
 - Bitişe 3 gün veya daha az kalınca ana sayfa uyarısı oluşur (kapsam belgesindeki kural).
 - Stok girilmemişse uyarı verilmez: bilinmeyen bir şeyi "bitiyor" diye göstermek yanıltıcı olurdu.
 
+## 7. Doz planı ve hatırlatıcılar
+
+- Plan, 7 gün ilerisi için tek tek doz kayıtlarına dönüştürülür. Her doz için "alındı", "geç alındı",
+  "atlandı", "ertelendi" durumu tutulur; doktora gösterilecek uyum özeti bu kayıtlara dayanacak.
+- "Alındı" denince stok aynı işlemde düşer. Planlanan saatten 60 dakika sonra alınan doz "geç" sayılır.
+- Erteleme süresini kullanıcı seçer (5–240 dakika); hatırlatma o ana kayar.
+- Yanlış dokunuş geri alınabilir; alınmış dozun miktarı stoğa geri eklenir.
+- Plan değişince ya da ilaç bırakılınca gelecekteki hatırlatmalar yenilenir, geçmiş kayıtlar korunur.
+  Öğlen eklenen ilaç, sabahki dozu "kaçırıldı" diye göstermez.
+- Önümüzdeki saatlerin hatırlatma listesi ve stok uyarıları hazır. Telefonun bildirimini kurmak 1.22'de.
+
 ## Doğrulama
 
 | Test grubu | Sonuç |
 |------------|-------|
 | İlaç motoru (Python) | 163 test geçti |
-| Telefon backend'i (TypeScript) | 56 test geçti |
+| Telefon backend'i (TypeScript) | 70 test geçti |
 | GitHub otomatik testleri | Her değişiklikte iki grup da çalışır |
 
 Testlerde yalnızca uydurma (sentetik) veri kullanılır.
@@ -98,10 +109,11 @@ Gösterim sırası:
 3. Sağlık profili: eksik alanların bildirilmesi ve "bilmiyorum" seçenekleri
 4. İlaç ekleme, aktif ve geçmiş ilaçlar
 5. Stok düşünce 3 gün kala uyarının çıkması, kutu eklenince kalkması
-6. Veritabanında şifre yerine özetinin durduğu
-7. Yanlış denemelerde kilit
-8. Kurtarma koduyla şifre yenileme ve kodun ikinci kez geçmemesi
-9. Hesap silinince sağlık kayıtlarının da silinmesi
+6. Günün dozları, hatırlatmalar, erteleme, "alındı" ve geri alma
+7. Veritabanında şifre yerine özetinin durduğu
+8. Yanlış denemelerde kilit
+9. Kurtarma koduyla şifre yenileme ve kodun ikinci kez geçmemesi
+10. Hesap silinince sağlık kayıtlarının da silinmesi
 
 ## Henüz yapılmayanlar
 
@@ -111,8 +123,7 @@ Gösterim sırası:
 
 ## Sıradaki adımlar
 
-1. Doz planı ve hatırlatıcılar
-2. Alerji kayıtları
-3. Ana sayfa verisi
+1. Alerji kayıtları
+2. Ana sayfa verisi
 
 Ayrıntılı iş listesi: [YAPILACAKLAR.md](../YAPILACAKLAR.md)

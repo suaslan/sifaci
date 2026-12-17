@@ -13,6 +13,7 @@ import { join } from "node:path";
 
 import { AccountService, AuthError } from "../src/auth/accounts.ts";
 import { prepareDatabase } from "../src/data/migrate.ts";
+import { DoseService } from "../src/medications/doses.ts";
 import { MedicationService, MedicationValidationError } from "../src/medications/medications.ts";
 import { localDateKey } from "../src/shared/dates.ts";
 import { StockService } from "../src/medications/stock.ts";
@@ -161,6 +162,34 @@ try {
   await stock.addStock(account.userId, parol.medicationId, 20);
   show("Yeni kutu (+20)", await describe());
   show("Ana sayfa stok uyarısı", await alert());
+
+  title("Doz planı ve hatırlatıcılar");
+  const doses = new DoseService({ db, now: () => new Date(clock.time) });
+  const clockText = () => new Date(clock.time).toTimeString().slice(0, 5);
+  const summary = async () => {
+    const day = await doses.listDay(account.userId, today);
+    const list = day.doses.map((d) => `${d.time} ${d.name} [${d.status}${d.overdue ? ", gecikti" : ""}]`);
+    return `${day.taken}/${day.total} alındı — ${list.join("; ")}`;
+  };
+  show(`Saat ${clockText()}, bugünkü dozlar`, await summary());
+  show("Not", "İlaç öğlen eklendi; sabah 08:00 dozu 'kaçırıldı' diye gösterilmez");
+  const upcoming = await doses.upcomingReminders(account.userId, 24);
+  show(
+    "Önümüzdeki 24 saatin hatırlatmaları",
+    upcoming.doses.map((r) => `${new Date(r.remindAt).toTimeString().slice(0, 5)} ${r.name}`).join(", "),
+  );
+  clock.time = new Date(clock.time).setHours(20, 0, 0, 0);
+  const evening = (await doses.listDay(account.userId, today)).doses.find((d) => d.time === "20:00")!;
+  const snoozed = await doses.snooze(account.userId, evening.doseEventId, 15);
+  show(`Saat ${clockText()}, "15 dk ertele"`, `yeni hatırlatma ${new Date(snoozed.snoozedUntil!).toTimeString().slice(0, 5)}`);
+  clock.time += 16 * 60_000;
+  show(`Saat ${clockText()}`, await summary());
+  const taken = await doses.markTaken(account.userId, evening.doseEventId);
+  show('"Alındı"', `durum ${taken.dose.status}, kalan stok ${taken.stockAmount} tablet`);
+  show(`Saat ${clockText()}`, await summary());
+  await doses.undo(account.userId, evening.doseEventId);
+  show("Yanlış dokunuş geri alındı", `stok ${(await medications.getMedication(account.userId, parol.medicationId)).stockAmount} tablet`);
+  await doses.markTaken(account.userId, evening.doseEventId);
 
   title("İlacı bırakma");
   await medications.stopMedication(account.userId, parol.medicationId);

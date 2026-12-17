@@ -26,7 +26,10 @@ export interface SqlDatabase {
   all<T>(sql: string, params?: SqlValue[]): Promise<T[]>;
   /**
    * İşlemleri tek bütün olarak yapar: biri hata verirse hepsi geri alınır.
-   * İç içe çağrılmaz.
+   *
+   * İç içe çağrılabilir: içteki çağrı SAVEPOINT olur ve dıştaki işlemin parçası
+   * sayılır. Örneğin "Alındı" düğmesi doz kaydını ve stoğu birlikte değiştirir;
+   * biri başarısız olursa ikisi de geri alınır.
    */
   transaction<T>(work: () => Promise<T>): Promise<T>;
 }

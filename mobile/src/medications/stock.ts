@@ -2,15 +2,15 @@
  * Stok: ilaç alındıkça düşer, kutu alınınca artar; ne zaman biteceği tahmin edilir.
  *
  * Kapsam belgesindeki akış: kullanım onayı → stok güncellemesi → tahmini
- * bitişten üç gün önce uyarı. Kullanım onayı ("Alındı" düğmesi) adım 1.7'de
- * bu dosyadaki `consumeStock` işlevini çağıracak.
+ * bitişten üç gün önce uyarı. Kullanım onayı ("Alındı" düğmesi, doses.ts)
+ * bu dosyadaki `consumeStock` işlevini çağırır.
  *
  * Kullanıcı stok girmediyse hiçbir hesap yapılmaz ve uyarı verilmez:
  * bilinmeyen bir şeyi "bitiyor" diye göstermek yanıltıcı olurdu.
  */
 
 import type { SqlDatabase } from "../data/database.ts";
-import { addDays, daysBetween, localDateKey, pad } from "../shared/dates.ts";
+import { addDays, daysBetween, localDateKey, localTimeOfDay } from "../shared/dates.ts";
 import { MedicationNotFoundError, MedicationService, type Medication } from "./medications.ts";
 import { dosesOn } from "./schedule.ts";
 
@@ -71,7 +71,7 @@ export function forecastStock(medication: Medication, now: Date): StockForecast 
   }
 
   const today = localDateKey(now);
-  const currentTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const currentTime = localTimeOfDay(now);
   // Plan ileride başlıyorsa saymaya oradan başlanır.
   const firstDay = medication.startDate > today ? medication.startDate : today;
   const lastDay = medication.endDate ?? addDays(firstDay, MAX_FORECAST_DAYS);
