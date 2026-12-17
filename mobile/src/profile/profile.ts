@@ -12,6 +12,7 @@
  */
 
 import type { SqlDatabase } from "../data/database.ts";
+import { isValidDateKey, localDateKey, pad } from "../shared/dates.ts";
 
 export const BIRTH_DATE_STATUSES = ["known", "unknown", "declined"] as const;
 export const ALLERGY_STATUSES = ["has", "none", "unknown", "declined"] as const;
@@ -236,12 +237,7 @@ function fromRow(row: ProfileRow): HealthProfile {
 
 function checkBirthDate(value: string | null, today: Date): ProfileIssue["code"] | null {
   if (!value) return "required";
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return "invalid";
-  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  // 31 Şubat gibi var olmayan günleri yakalar: Date onu 3 Mart'a çevirir.
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "invalid";
+  if (!isValidDateKey(value)) return "invalid";
   if (value > localDateKey(today)) return "future_date";
   if ((ageOn(value, today) ?? 0) > MAX_AGE_YEARS) return "too_old";
   return null;
@@ -250,13 +246,4 @@ function checkBirthDate(value: string | null, today: Date): ProfileIssue["code"]
 function optionalText(value: string | null | undefined): string | null {
   const text = value?.trim();
   return text ? text : null;
-}
-
-/** Telefonun yerel saatine göre bugünün tarihi: "2026-12-17". */
-function localDateKey(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
 }

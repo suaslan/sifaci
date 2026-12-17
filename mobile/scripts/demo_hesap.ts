@@ -13,6 +13,8 @@ import { join } from "node:path";
 
 import { AccountService, AuthError } from "../src/auth/accounts.ts";
 import { prepareDatabase } from "../src/data/migrate.ts";
+import { MedicationService, MedicationValidationError } from "../src/medications/medications.ts";
+import { localDateKey } from "../src/shared/dates.ts";
 import { ProfileService, ProfileValidationError, ageOn } from "../src/profile/profile.ts";
 import { openNodeDatabase } from "../tests/node_database.ts";
 
@@ -89,6 +91,56 @@ try {
   show("Karaciğer", `${profile.liverDisease} (bilmiyorum)`);
   show("Kan grubu (o+ yazıldı)", profile.bloodType);
 
+  title("İlaçlarım");
+  const medications = new MedicationService({ db, now: () => new Date(clock.time) });
+  const today = localDateKey(new Date(clock.time));
+  const dayNames = ["", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+  try {
+    await medications.addMedication(account.userId, {
+      name: "PAROL 500 MG TABLET",
+      doseUnit: "tablet",
+      scheduleType: "daily",
+      times: [{ time: "25:00", amount: 1 }],
+      startDate: today,
+    });
+  } catch (error) {
+    if (!(error instanceof MedicationValidationError)) throw error;
+    show("Hatalı saat reddedildi", error.issues.map((i) => `${i.field}=${i.code}`).join(", "));
+  }
+  const parol = await medications.addMedication(account.userId, {
+    name: "PAROL 500 MG TABLET",
+    activeIngredient: "parasetamol",
+    doseUnit: "tablet",
+    scheduleType: "daily",
+    times: [
+      { time: "20:00", amount: 1 },
+      { time: "08:00", amount: 1 },
+    ],
+    stockAmount: 20,
+    startDate: today,
+  });
+  await medications.addMedication(account.userId, {
+    name: "Haftalık vitamin",
+    doseUnit: "kapsül",
+    scheduleType: "weekdays",
+    weekdays: [1, 4],
+    times: [{ time: "09:00", amount: 1 }],
+    startDate: today,
+  });
+  for (const medication of await medications.listMedications(account.userId, "active")) {
+    const plan =
+      medication.scheduleType === "weekdays"
+        ? medication.weekdays!.map((day) => dayNames[day]).join(" ve ")
+        : "her gün";
+    const times = medication.times.map((t) => `${t.time} (${t.amount} ${medication.doseUnit})`);
+    show(`Aktif: ${medication.name}`, `${plan}, ${times.join(" ve ")}`);
+  }
+  await medications.stopMedication(account.userId, parol.medicationId);
+  show("PAROL bırakıldı; Aktif / Geçmiş sekmesi", [
+    (await medications.listMedications(account.userId, "active")).length,
+    (await medications.listMedications(account.userId, "past")).length,
+  ].join(" / "));
+
   title("Veritabanında ne saklanıyor?");
   const row = await db.get<{ password_hash: string }>("SELECT password_hash FROM users");
   show("Şifre yerine özeti", `${row!.password_hash.slice(0, 60)}...`);
@@ -128,9 +180,9 @@ try {
     "INSERT INTO allergies (user_id, allergen, created_at) VALUES (?, 'penisilin', ?)",
     [account.userId, new Date().toISOString()],
   );
-  show("Silmeden önce alerji kaydı", (await db.all("SELECT * FROM allergies")).length);
+  show("Silmeden önce alerji / ilaç kaydı", `${(await db.all("SELECT * FROM allergies")).length} / ${(await db.all("SELECT * FROM user_medications")).length}`);
   await accounts.deleteAccount(account.userId, "Yeni-Sifre-2");
-  show("Silindikten sonra alerji kaydı", (await db.all("SELECT * FROM allergies")).length);
+  show("Silindikten sonra alerji / ilaç kaydı", `${(await db.all("SELECT * FROM allergies")).length} / ${(await db.all("SELECT * FROM user_medications")).length}`);
   show("Kalan hesap", (await db.all("SELECT * FROM users")).length);
 
   console.log("\nHesap kodunda ağa bağlanan hiçbir çağrı yok; her şey bu bilgisayardaki dosyada oldu.");
